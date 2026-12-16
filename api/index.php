@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+$_SERVER['VERCEL'] = $_SERVER['VERCEL'] ?? '1';
+$_ENV['VERCEL'] = $_ENV['VERCEL'] ?? '1';
+putenv('VERCEL=1');
+
 // Ensure writable /tmp cache & view directories exist in Vercel's read-only serverless filesystem.
 foreach ([
     '/tmp/views',
@@ -15,4 +19,11 @@ foreach ([
     }
 }
 
-require __DIR__.'/../public/index.php';
+try {
+    require __DIR__.'/../public/index.php';
+} catch (Throwable $e) {
+    error_log('[MediCore Vercel Error] '.$e->getMessage().' in '.$e->getFile().':'.$e->getLine());
+    http_response_code(500);
+    header('Content-Type: text/plain; charset=UTF-8');
+    echo 'MediCore server startup failed. Check Vercel Function Logs (APP_KEY / DB_* environment variables).';
+}
