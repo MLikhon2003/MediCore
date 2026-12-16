@@ -16,7 +16,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_walk_in_patient_can_claim_existing_record_on_registration(): void
     {
-        $walkIn = Patient::create([
+        $walkIn = Patient::forceCreate([
             'user_id' => null,
             'patient_code' => 'PAT-2026-00099',
             'claim_code_hash' => Hash::make('K9X2M4'),
@@ -51,7 +51,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_mismatched_claim_code_rolls_back_and_creates_no_user(): void
     {
-        Patient::create([
+        Patient::forceCreate([
             'user_id' => null,
             'patient_code' => 'PAT-2026-00098',
             'claim_code_hash' => Hash::make('K9X2M4'),
@@ -81,7 +81,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_already_claimed_walk_in_cannot_be_reclaimed(): void
     {
-        $existingUser = User::create([
+        $existingUser = User::forceCreate([
             'name' => 'Existing Owner',
             'email' => 'owner@medicore.local',
             'password' => Hash::make('SecurePass123!'),
@@ -89,7 +89,7 @@ class AuthAndWalkInClaimTest extends TestCase
             'is_active' => true,
         ]);
 
-        Patient::create([
+        Patient::forceCreate([
             'user_id' => $existingUser->id,
             'patient_code' => 'PAT-2026-00097',
             'claim_code_hash' => Hash::make('ABC123'),
@@ -117,7 +117,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_inactive_user_session_is_invalidated_by_middleware(): void
     {
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => 'Suspended Staff',
             'email' => 'suspended@medicore.local',
             'password' => Hash::make('SecurePass123!'),
@@ -126,7 +126,7 @@ class AuthAndWalkInClaimTest extends TestCase
         ]);
 
         $this->actingAs($user);
-        $user->update(['is_active' => false]);
+        $user->forceFill(['is_active' => false])->save();
 
         $response = $this->get(route('receptionist.dashboard'));
 
@@ -136,7 +136,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_role_isolation_and_patient_idor_policy(): void
     {
-        $patientAUser = User::create([
+        $patientAUser = User::forceCreate([
             'name' => 'Patient A',
             'email' => 'pa@medicore.local',
             'password' => Hash::make('SecurePass123!'),
@@ -144,7 +144,7 @@ class AuthAndWalkInClaimTest extends TestCase
             'is_active' => true,
         ]);
 
-        $patientBUser = User::create([
+        $patientBUser = User::forceCreate([
             'name' => 'Patient B',
             'email' => 'pb@medicore.local',
             'password' => Hash::make('SecurePass123!'),
@@ -152,7 +152,7 @@ class AuthAndWalkInClaimTest extends TestCase
             'is_active' => true,
         ]);
 
-        $patientB = Patient::create([
+        $patientB = Patient::forceCreate([
             'user_id' => $patientBUser->id,
             'patient_code' => 'PAT-2026-00095',
             'full_name' => 'Patient B',
@@ -186,7 +186,7 @@ class AuthAndWalkInClaimTest extends TestCase
 
     public function test_audit_observer_redacts_sensitive_fields(): void
     {
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => 'Audit Subject',
             'email' => 'audit@medicore.local',
             'password' => Hash::make('SecretPassword123!'),
@@ -194,7 +194,7 @@ class AuthAndWalkInClaimTest extends TestCase
             'is_active' => true,
         ]);
 
-        $patient = Patient::create([
+        $patient = Patient::forceCreate([
             'user_id' => $user->id,
             'patient_code' => 'PAT-2026-00094',
             'claim_code_hash' => Hash::make('XYZ999'),
@@ -214,5 +214,48 @@ class AuthAndWalkInClaimTest extends TestCase
         $this->assertArrayNotHasKey('password', $userLog->new_values ?? []);
         $this->assertArrayNotHasKey('remember_token', $userLog->new_values ?? []);
         $this->assertArrayNotHasKey('claim_code_hash', $patientLog->new_values ?? []);
+    }
+
+    public function test_new_registration_does_not_collide_when_existing_patient_codes_are_out_of_order(): void
+    {
+        $year = now()->format('Y');
+
+        Patient::forceCreate([
+            'user_id' => null,
+            'patient_code' => "PAT-{$year}-00002",
+            'full_name' => 'Seeded Patient Two',
+            'phone' => '01711000010',
+            'date_of_birth' => '1993-08-14',
+            'gender' => 'female',
+        ]);
+
+        Patient::forceCreate([
+            'user_id' => null,
+            'patient_code' => "PAT-{$year}-00001",
+            'full_name' => 'Seeded Patient One',
+            'phone' => '01711000011',
+            'date_of_birth' => '1995-05-10',
+            'gender' => 'male',
+        ]);
+
+        $response = $this->post('/register', [
+            'name' => 'New Online Patient',
+            'email' => 'new.online@medicore.local',
+            'password' => 'SecurePass123!',
+            'password_confirmation' => 'SecurePass123!',
+            'phone' => '01995578213',
+            'date_of_birth' => '2001-07-26',
+            'gender' => 'male',
+            'blood_group' => 'B+',
+        ]);
+
+        $response->assertRedirect(route('patient.dashboard'));
+        $this->assertAuthenticated();
+
+        $user = User::where('email', 'new.online@medicore.local')->firstOrFail();
+        $this->assertDatabaseHas('patients', [
+            'user_id' => $user->id,
+            'patient_code' => "PAT-{$year}-00003",
+        ]);
     }
 }

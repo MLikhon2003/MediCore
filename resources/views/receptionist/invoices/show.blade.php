@@ -71,6 +71,53 @@
             </div>
         </x-mc.card>
 
+        @if ($invoice->admission && $invoice->admission->wardStays->isNotEmpty())
+            <x-mc.card>
+                <h2 class="font-display text-lg font-semibold mb-space-4">IPD ward stay segments ({{ $invoice->admission->admission_code }})</h2>
+                <div class="space-y-space-3 text-xs">
+                    @foreach ($invoice->admission->wardStays as $stay)
+                        <div class="flex flex-wrap items-center justify-between gap-space-4 rounded-md border border-mc-ink/30 bg-mc-bg px-space-5 py-space-3">
+                            <span><strong>{{ $stay->ward?->name }}</strong> ({{ $stay->bed?->bed_number }}) &bull; {{ $stay->started_at?->format('M d H:i') }} – {{ $stay->ended_at?->format('M d H:i') ?? 'Active' }}</span>
+                            <span><strong>{{ $stay->billed_days }} day(s)</strong> @ ৳{{ number_format((float) $stay->daily_rate_bdt_snapshot, 2) }}/day</span>
+                        </div>
+                    @endforeach
+                </div>
+            </x-mc.card>
+        @endif
+
+        <x-mc.card>
+            <h2 class="font-display text-lg font-semibold mb-space-5">Payment history</h2>
+            @if ($invoice->payments->isEmpty())
+                <p class="text-xs text-mc-ink/75">No payments recorded against this invoice yet.</p>
+            @else
+                <table class="w-full text-left border-collapse text-xs">
+                    <thead>
+                        <tr class="border-b border-mc-ink bg-mc-surface-indigo">
+                            <th class="p-space-3">Method &amp; Ref</th>
+                            <th class="p-space-3">Currency</th>
+                            <th class="p-space-3 text-right">BDT</th>
+                            <th class="p-space-3">Received by</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-mc-ink/20">
+                        @foreach ($invoice->payments as $payment)
+                            <tr>
+                                <td class="p-space-3">
+                                    <span class="font-semibold">{{ ucfirst(str_replace('_', ' ', $payment->payment_method)) }}</span>
+                                    @if ($payment->reference_no)
+                                        <span class="block font-mono text-mc-ink/70">{{ $payment->reference_no }}</span>
+                                    @endif
+                                </td>
+                                <td class="p-space-3">{{ number_format((float) $payment->paid_amount_foreign, 2) }} {{ $payment->paid_currency_code }}</td>
+                                <td class="p-space-3 text-right font-semibold">৳{{ number_format((float) $payment->amount_bdt, 2) }}</td>
+                                <td class="p-space-3">{{ $payment->receiver?->name ?? 'Desk' }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            @endif
+        </x-mc.card>
+
         @if (! $isLocked)
             <x-mc.card>
                 <h2 class="font-display text-lg font-semibold mb-space-5">Add extra service / lab charge</h2>

@@ -25,12 +25,14 @@ class GroqCopilotTest extends TestCase
     {
         config()->set('services.groq.api_key', 'test-groq-key');
 
-        $capturedBody = null;
-        Http::fake(function ($request) use (&$capturedBody) {
-            $capturedBody = json_encode($request->data());
+        $capturedBody = '';
+        $capturedPayload = [];
+        Http::fake(function ($request) use (&$capturedBody, &$capturedPayload) {
+            $capturedPayload = $request->data();
+            $capturedBody = json_encode($capturedPayload) ?: '';
 
             return Http::response([
-                'choices' => [['message' => ['content' => 'Subjective: Headache. Plan: Hydration & follow-up.']]],
+                'choices' => [['message' => ['content' => "- **Subjective:** Headache\n- **Plan:** Hydration & follow-up."]]],
                 'usage' => ['prompt_tokens' => 45, 'completion_tokens' => 28],
             ], 200);
         });
@@ -47,10 +49,12 @@ class GroqCopilotTest extends TestCase
             ->assertJsonPath('fallback', false)
             ->assertJsonStructure(['reply', 'structured_draft', 'model', 'disclaimer', 'interaction_id']);
 
-        $this->assertNotNull($capturedBody);
-        $this->assertStringNotContainsString($patient->full_name, $capturedBody);
-        $this->assertStringNotContainsString($patient->patient_code, $capturedBody);
-        $this->assertStringNotContainsString($patient->phone, $capturedBody);
+        $this->assertNotSame('', $capturedBody);
+        $this->assertLessThanOrEqual(260, (int) ($capturedPayload['max_tokens'] ?? 9999));
+        $this->assertStringContainsString('never introduce yourself', (string) ($capturedPayload['messages'][0]['content'] ?? ''));
+        $this->assertStringNotContainsString((string) $patient->full_name, $capturedBody);
+        $this->assertStringNotContainsString((string) $patient->patient_code, $capturedBody);
+        $this->assertStringNotContainsString((string) $patient->phone, $capturedBody);
         $this->assertStringNotContainsString('secret@example.com', $capturedBody);
 
         $this->assertDatabaseHas('ai_interactions', [
@@ -87,7 +91,7 @@ class GroqCopilotTest extends TestCase
     {
         config()->set('services.groq.api_key', 'gsk_env_fallback_key_1234567890');
 
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Admin Manager',
             'email' => 'admin-groq@medicore.local',
             'password' => Hash::make('password'),
@@ -160,7 +164,7 @@ class GroqCopilotTest extends TestCase
     public function test_non_admin_roles_receive_403_on_groq_settings_endpoints(): void
     {
         foreach ([User::ROLE_PATIENT, User::ROLE_DOCTOR, User::ROLE_RECEPTIONIST] as $role) {
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => "Role {$role}",
                 'email' => "{$role}-forbidden@medicore.local",
                 'password' => Hash::make('password'),
@@ -192,7 +196,7 @@ class GroqCopilotTest extends TestCase
     private function seedDoctorAppointment(): array
     {
         $dept = Department::create(['name' => 'Neurology', 'slug' => 'neuro-ai', 'is_active' => true]);
-        $docUser = User::create([
+        $docUser = User::forceCreate([
             'name' => 'Dr. AI Tester',
             'email' => 'doc-ai@medicore.local',
             'password' => Hash::make('password'),
@@ -226,7 +230,7 @@ class GroqCopilotTest extends TestCase
             'active_bookings_count' => 1,
             'status' => 'open',
         ]);
-        $patient = Patient::create([
+        $patient = Patient::forceCreate([
             'patient_code' => 'PAT-2026-00777',
             'full_name' => 'Sensitive Patient Name',
             'phone' => '01719998877',
@@ -248,5 +252,62 @@ class GroqCopilotTest extends TestCase
         ]);
 
         return [$docUser, $appointment, $patient];
+    }
+
+    public function test_admin_dashboard_uses_admin_copilot_context(): void
+    {
+        config()->set('services.groq.api_key', 'test-groq-key');
+
+        $capturedPayload = [];
+        Http::fake(function ($request) use (&$capturedPayload) {
+            $capturedPayload = $request->data();
+
+            return Http::response([
+                'choices' => [['message' => ['content' => "- **Beds:** Healthy availability.\n- **AI:** Low fallback rate."]]],
+                'usage' => ['prompt_tokens' => 30, 'completion_tokens' => 12],
+            ], 200);
+        });
+
+        $admin = User::forceCreate([
+            'name' => 'Admin Governance Copilot Tester',
+            'email' => 'admin-copilot-ctx@medicore.local',
+            'password' => Hash::make('password'),
+            'role' => User::ROLE_ADMIN,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSee('data-context-type="admin"', false)
+            ->assertSee('Hospital Governance Copilot');
+
+        $this->actingAs($admin)
+            ->postJson(route('ai.copilot.chat'), [
+                'context_type' => 'admin',
+                'message' => 'Summarize hospital operations',
+            ])
+            ->assertOk()
+            ->assertJsonPath('fallback', false)
+            ->assertJsonPath('reply', "- **Beds:** Healthy availability.\n- **AI:** Low fallback rate.");
+
+        $this->assertSame(180, (int) ($capturedPayload['max_tokens'] ?? 0));
+        $userPrompt = (string) ($capturedPayload['messages'][1]['content'] ?? '');
+        $this->assertStringContainsString('Beds: 0/0 occupied | AI calls:', $userPrompt);
+        $this->assertStringNotContainsString('{', $userPrompt);
+    }
+
+    public function test_casual_greeting_fallback_is_single_short_sentence(): void
+    {
+        config()->set('services.groq.api_key', '');
+
+        $response = $this->postJson(route('ai.copilot.chat'), [
+            'context_type' => 'department',
+            'message' => 'Hi',
+        ]);
+
+        $response->assertOk()
+            ->assertJsonPath('fallback', true)
+            ->assertJsonPath('reply', 'Hi! What symptoms are you having so I can point you to the right department?');
     }
 }

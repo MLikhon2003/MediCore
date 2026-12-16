@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Patient;
 use App\Models\User;
+use App\Support\SequentialCodeGenerator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -46,7 +47,7 @@ class WalkInClaimService
                     ]);
                 }
 
-                $user = User::create([
+                $user = User::forceCreate([
                     'name' => (string) $data['name'],
                     'email' => (string) $data['email'],
                     'password' => (string) $data['password'],
@@ -54,15 +55,15 @@ class WalkInClaimService
                     'is_active' => true,
                 ]);
 
-                $patient->update([
+                $patient->forceFill([
                     'user_id' => $user->id,
                     'claim_code_hash' => null,
-                ]);
+                ])->save();
 
                 return $user;
             }
 
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => (string) $data['name'],
                 'email' => (string) $data['email'],
                 'password' => (string) $data['password'],
@@ -70,7 +71,7 @@ class WalkInClaimService
                 'is_active' => true,
             ]);
 
-            Patient::create([
+            Patient::forceCreate([
                 'user_id' => $user->id,
                 'patient_code' => $this->generateNextPatientCode(),
                 'full_name' => (string) $data['name'],
@@ -86,20 +87,6 @@ class WalkInClaimService
 
     public function generateNextPatientCode(): string
     {
-        $year = now()->format('Y');
-        $prefix = "PAT-{$year}-";
-
-        $latest = Patient::query()
-            ->where('patient_code', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->lockForUpdate()
-            ->value('patient_code');
-
-        $nextNumber = 1;
-        if (is_string($latest) && preg_match('/(\d+)$/', $latest, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
-        }
-
-        return $prefix.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        return SequentialCodeGenerator::nextYearlyCode(Patient::class, 'patient_code', 'PAT');
     }
 }

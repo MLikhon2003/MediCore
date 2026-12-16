@@ -32,7 +32,7 @@ class InvoiceController extends Controller
     {
         Gate::authorize('view', $invoice);
 
-        $invoice->load(['patient', 'appointment.doctor.user', 'appointment.doctorShift', 'admission.wardStays.ward', 'items', 'payments.receiver']);
+        $invoice->load(['patient', 'appointment.doctor.user', 'appointment.doctorShift', 'appointment.consultation', 'admission.wardStays.ward', 'admission.wardStays.bed', 'items', 'payments.receiver']);
         $format = strtolower((string) $request->query('format', 'a4')) === '80mm' ? '80mm' : 'a4';
         $currency = Currency::query()->where('code', $invoice->display_currency_code)->first();
 

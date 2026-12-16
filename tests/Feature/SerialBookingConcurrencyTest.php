@@ -139,7 +139,7 @@ class SerialBookingConcurrencyTest extends TestCase
             'is_active' => true,
         ]);
 
-        $docUser = User::create([
+        $docUser = User::forceCreate([
             'name' => 'Dr. Test Heart',
             'email' => 'doc-'.uniqid().'@medicore.local',
             'password' => Hash::make('password'),
@@ -167,7 +167,7 @@ class SerialBookingConcurrencyTest extends TestCase
             'is_active' => true,
         ]);
 
-        $patientUser = User::create([
+        $patientUser = User::forceCreate([
             'name' => 'Patient One',
             'email' => 'p1-'.uniqid().'@medicore.local',
             'password' => Hash::make('password'),
@@ -175,7 +175,7 @@ class SerialBookingConcurrencyTest extends TestCase
             'is_active' => true,
         ]);
 
-        $patient = Patient::create([
+        $patient = Patient::forceCreate([
             'user_id' => $patientUser->id,
             'patient_code' => 'PAT-2026-'.random_int(10000, 99999),
             'full_name' => 'Patient One',
@@ -189,7 +189,7 @@ class SerialBookingConcurrencyTest extends TestCase
 
     private function createPatient(string $code, string $email): Patient
     {
-        $user = User::create([
+        $user = User::forceCreate([
             'name' => $code,
             'email' => $email,
             'password' => Hash::make('password'),
@@ -197,7 +197,7 @@ class SerialBookingConcurrencyTest extends TestCase
             'is_active' => true,
         ]);
 
-        return Patient::create([
+        return Patient::forceCreate([
             'user_id' => $user->id,
             'patient_code' => $code,
             'full_name' => $code,

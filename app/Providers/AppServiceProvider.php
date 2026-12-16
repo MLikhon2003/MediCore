@@ -6,6 +6,7 @@ use App\Models\Admission;
 use App\Models\Appointment;
 use App\Models\Consultation;
 use App\Models\Currency;
+use App\Models\Doctor;
 use App\Models\Invoice;
 use App\Models\Patient;
 use App\Models\Payment;
@@ -45,6 +46,7 @@ class AppServiceProvider extends ServiceProvider
 
         foreach ([
             User::class,
+            Doctor::class,
             Patient::class,
             Appointment::class,
             Admission::class,

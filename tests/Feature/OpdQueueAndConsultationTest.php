@@ -23,7 +23,7 @@ class OpdQueueAndConsultationTest extends TestCase
     {
         $dept = Department::create(['name' => 'Neurology', 'slug' => 'neuro-'.uniqid(), 'is_active' => true]);
 
-        $receptionist = User::create([
+        $receptionist = User::forceCreate([
             'name' => 'Receptionist',
             'email' => 'rec-'.uniqid().'@medicore.local',
             'password' => Hash::make('password'),
@@ -31,7 +31,7 @@ class OpdQueueAndConsultationTest extends TestCase
             'is_active' => true,
         ]);
 
-        $docUser = User::create([
+        $docUser = User::forceCreate([
             'name' => 'Dr. Neuro',
             'email' => 'neurodoc-'.uniqid().'@medicore.local',
             'password' => Hash::make('password'),
@@ -61,14 +61,14 @@ class OpdQueueAndConsultationTest extends TestCase
         ]);
 
         // Book online #01
-        $onlineUser = User::create([
+        $onlineUser = User::forceCreate([
             'name' => 'Online Patient',
             'email' => 'online-'.uniqid().'@medicore.local',
             'password' => Hash::make('password'),
             'role' => User::ROLE_PATIENT,
             'is_active' => true,
         ]);
-        $onlinePatient = Patient::create([
+        $onlinePatient = Patient::forceCreate([
             'user_id' => $onlineUser->id,
             'patient_code' => 'PAT-2026-00050',
             'full_name' => 'Online Patient',

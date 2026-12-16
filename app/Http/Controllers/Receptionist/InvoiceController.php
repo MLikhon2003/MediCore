@@ -20,7 +20,7 @@ class InvoiceController extends Controller
     {
         Gate::authorize('view', $invoice);
 
-        $invoice->load(['patient', 'appointment.doctor.user', 'admission.wardStays.ward', 'items', 'payments.receiver']);
+        $invoice->load(['patient', 'appointment.doctor.user', 'admission.wardStays.ward', 'admission.wardStays.bed', 'items', 'payments.receiver']);
         $currencies = Currency::query()->where('is_active', true)->orderByDesc('is_primary')->get();
         $activeCurrency = $currencies->firstWhere('code', $invoice->display_currency_code)
             ?? $currencies->firstWhere('is_primary', true);

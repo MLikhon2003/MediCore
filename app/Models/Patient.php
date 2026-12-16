@@ -12,9 +12,7 @@ class Patient extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
         'patient_code',
-        'claim_code_hash',
         'full_name',
         'phone',
         'date_of_birth',

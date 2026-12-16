@@ -10,6 +10,7 @@ use App\Models\InvoiceItem;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\WardStay;
+use App\Support\SequentialCodeGenerator;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -278,39 +279,11 @@ class InpatientBillingService
 
     private function generateNextAdmissionCode(): string
     {
-        $year = now()->format('Y');
-        $prefix = "ADM-{$year}-";
-
-        $latest = Admission::query()
-            ->where('admission_code', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->lockForUpdate()
-            ->value('admission_code');
-
-        $nextNumber = 1;
-        if (is_string($latest) && preg_match('/(\d+)$/', $latest, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
-        }
-
-        return $prefix.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        return SequentialCodeGenerator::nextYearlyCode(Admission::class, 'admission_code', 'ADM');
     }
 
     private function generateNextInvoiceNumber(): string
     {
-        $year = now()->format('Y');
-        $prefix = "INV-{$year}-";
-
-        $latest = Invoice::query()
-            ->where('invoice_number', 'like', "{$prefix}%")
-            ->orderByDesc('id')
-            ->lockForUpdate()
-            ->value('invoice_number');
-
-        $nextNumber = 1;
-        if (is_string($latest) && preg_match('/(\d+)$/', $latest, $matches)) {
-            $nextNumber = ((int) $matches[1]) + 1;
-        }
-
-        return $prefix.str_pad((string) $nextNumber, 5, '0', STR_PAD_LEFT);
+        return SequentialCodeGenerator::nextYearlyCode(Invoice::class, 'invoice_number', 'INV');
     }
 }

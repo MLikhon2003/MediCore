@@ -16,9 +16,14 @@
     <x-mc.badge tone="lavender">{{ ucfirst(str_replace('_', ' ', $appointment->status)) }}</x-mc.badge>
 </header>
 
-@if ($appointment->patient?->allergies_text)
-    <div role="alert" class="rounded-lg border border-mc-ink bg-mc-surface-pink p-space-7 text-sm font-semibold">
-        Allergies Banner: {{ $appointment->patient->allergies_text }}
+@if ($appointment->patient?->allergies_text || $appointment->patient?->chronic_conditions_text)
+    <div role="alert" class="rounded-lg border border-mc-ink bg-mc-surface-pink p-space-7 text-sm font-semibold space-y-space-1">
+        @if ($appointment->patient?->allergies_text)
+            <p>Allergies Banner: {{ $appointment->patient->allergies_text }}</p>
+        @endif
+        @if ($appointment->patient?->chronic_conditions_text)
+            <p class="text-xs font-medium">Chronic Conditions: {{ $appointment->patient->chronic_conditions_text }}</p>
+        @endif
     </div>
 @endif
 
@@ -48,10 +53,13 @@
         <summary class="cursor-pointer font-display text-base font-semibold">Past visits ({{ $pastConsultations->count() }})</summary>
         <div class="mt-space-6 space-y-space-4">
             @foreach ($pastConsultations as $past)
-                <div class="rounded-md border border-mc-ink/30 bg-mc-bg p-space-6 text-sm">
+                <div class="rounded-md border border-mc-ink/30 bg-mc-bg p-space-6 text-sm space-y-space-1">
                     <p class="font-semibold">{{ $past->created_at?->toDateString() }} — {{ $past->doctor?->user?->name }}</p>
                     <p><strong>Diagnosis:</strong> {{ $past->diagnosis }}</p>
                     <p><strong>Advice:</strong> {{ $past->clinical_advice }}</p>
+                    @if ($past->appointment?->vital)
+                        <p class="text-xs text-mc-ink/75">Prior Vitals: BP {{ $past->appointment->vital->bp_systolic }}/{{ $past->appointment->vital->bp_diastolic }} &bull; Temp {{ $past->appointment->vital->temperature_c }} °C &bull; SpO2 {{ $past->appointment->vital->spo2_percent }}%</p>
+                    @endif
                 </div>
             @endforeach
         </div>

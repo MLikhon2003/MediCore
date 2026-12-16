@@ -17,7 +17,7 @@ class CopilotChatRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'context_type' => ['required', 'in:department,triage,soap,billing,patient_explain'],
+            'context_type' => ['required', 'in:department,triage,soap,billing,patient_explain,admin'],
             'entity_id' => ['nullable', 'integer'],
             'message' => ['required', 'string', 'max:1500'],
         ];

@@ -98,18 +98,24 @@
                         </div>
                     </div>
 
-                    {{-- Center column: Tall Dr. Sarah Mitchell portrait with concentric arches & dark gradient nameplate --}}
+                    {{-- Center column: Tall featured dermatologist / lead doctor portrait with concentric arches & dark gradient nameplate --}}
+                    @php
+                        $heroDoctor = $doctors->firstWhere('avatar_path', '/images/medicore/dr-sarah-mitchell.webp') ?? $doctors->first();
+                        $heroDoctorImg = ltrim((string) ($heroDoctor?->avatar_path ?: 'images/medicore/dr-sarah-mitchell.webp'), '/');
+                        $heroDoctorName = $heroDoctor?->user?->name ?? 'Dr. Sarah Mitchell';
+                        $heroDoctorRole = $heroDoctor?->department?->name ?? $heroDoctor?->specialization ?? 'Dermatology';
+                    @endphp
                     <div data-mc-parallax="-18" class="lg:col-span-4 mc-card-lift mc-soft-card relative rounded-7 bg-mc-surface-lavender overflow-hidden min-h-[360px]">
                         <div class="pointer-events-none absolute inset-4 rounded-7 border border-mc-white/40"></div>
                         <div class="pointer-events-none absolute inset-8 rounded-6 border border-mc-white/30"></div>
-                        <img src="{{ asset('images/medicore/dr-sarah-mitchell.webp') }}" alt="Dr. Sarah Mitchell — Dermatologist"
+                        <img src="{{ asset($heroDoctorImg) }}" alt="{{ $heroDoctorName }} — {{ $heroDoctorRole }}"
                             class="mc-img-zoom relative z-10 w-full h-full object-cover min-h-[360px]">
                         <div class="absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-mc-ink/80 via-mc-ink/35 to-transparent flex items-end p-space-7">
                             <div class="flex items-center gap-space-5 text-mc-white">
-                                <img src="{{ asset('images/medicore/dr-sarah-mitchell.webp') }}" alt="" class="w-11 h-11 rounded-md border border-mc-white/40 object-cover">
+                                <img src="{{ asset($heroDoctorImg) }}" alt="" class="w-11 h-11 rounded-md border border-mc-white/40 object-cover">
                                 <div>
-                                    <p class="font-display text-lg font-semibold leading-tight">Dr. Sarah Mitchell</p>
-                                    <p class="text-xs text-mc-white/85">Dermatologist</p>
+                                    <p class="font-display text-lg font-semibold leading-tight">{{ $heroDoctorName }}</p>
+                                    <p class="text-xs text-mc-white/85">{{ $heroDoctorRole }}</p>
                                 </div>
                             </div>
                         </div>
@@ -217,14 +223,20 @@
 
     {{-- Section 5: Interactive 3-Column Department Showcase --}}
     @php
-        $departmentCards = [
-            ['slug' => 'cardiology', 'name' => 'Cardiology', 'image' => 'organ-heart.webp', 'desc' => 'Expert heart care, prevention, and treatment plans tailored to you.'],
-            ['slug' => 'neurology', 'name' => 'Neurology', 'image' => 'organ-brain.webp', 'desc' => 'Specialist care for brain, nerve, and movement concerns.'],
-            ['slug' => 'pediatrics', 'name' => 'Pediatrics', 'image' => 'organ-pediatric.webp', 'desc' => 'Gentle, family-centered care for infants, children, and adolescents.'],
-            ['slug' => 'orthopedics', 'name' => 'Orthopedics', 'image' => 'organ-joint.webp', 'desc' => 'Diagnosis and treatment for bones, joints, muscles, and mobility.'],
-            ['slug' => 'dermatology', 'name' => 'Dermatology', 'image' => 'organ-skin.webp', 'desc' => 'Care for skin, hair, nail, and related health concerns.'],
-            ['slug' => 'emergency-care', 'name' => 'Emergency Care', 'image' => 'organ-emergency.webp', 'desc' => 'Urgent evaluation and treatment when immediate attention is needed.'],
+        $deptIconMap = [
+            'cardiology' => 'organ-heart.webp',
+            'neurology' => 'organ-brain.webp',
+            'pediatrics' => 'organ-pediatric.webp',
+            'orthopedics' => 'organ-joint.webp',
+            'dermatology' => 'organ-skin.webp',
+            'emergency-care' => 'organ-emergency.webp',
         ];
+        $activeDepartments = $departments->values();
+        $firstDept = $activeDepartments->first();
+        $firstDeptImg = $firstDept ? ($firstDept->icon ?: ($deptIconMap[$firstDept->slug] ?? 'organ-heart.webp')) : 'organ-heart.webp';
+        $halfDeptCount = (int) ceil($activeDepartments->count() / 2);
+        $leftDepartments = $activeDepartments->slice(0, $halfDeptCount);
+        $rightDepartments = $activeDepartments->slice($halfDeptCount);
     @endphp
     <section id="departments" class="bg-mc-white py-space-15" data-department-showcase>
         <div class="max-w-[1280px] mx-auto px-space-6 md:px-space-10">
@@ -237,60 +249,78 @@
                 <p data-mc-reveal="slideUp" class="mt-space-4 text-sm text-mc-ink/75">Hover or select any specialty below to preview the department and browse available shifts.</p>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-8 items-center">
-                <div class="lg:col-span-4 space-y-space-6" data-mc-stagger>
-                    @foreach (array_slice($departmentCards, 0, 3) as $index => $deptCard)
-                        @php $matchedDept = $departments->firstWhere('slug', $deptCard['slug']); @endphp
-                        <button type="button"
-                            data-dept-card
-                            aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
-                            data-dept-name="{{ $deptCard['name'] }}"
-                            data-dept-desc="{{ $deptCard['desc'] }}"
-                            data-dept-img="{{ asset('images/medicore/'.$deptCard['image']) }}"
-                            data-dept-url="{{ route('doctors.index', ['department_id' => $matchedDept?->id, 'currency' => $currencyCode]) }}"
-                            class="w-full text-center rounded-7 mc-soft-card p-space-9 transition duration-base ease-standard {{ $index === 0 ? 'bg-mc-surface-lavender -translate-y-0.5' : 'bg-mc-white hover:bg-mc-surface-indigo' }}">
-                            <p class="font-display text-lg font-semibold">{{ $deptCard['name'] }}</p>
-                            <p class="mt-space-2 text-sm text-mc-ink/75">{{ $deptCard['desc'] }}</p>
-                        </button>
-                    @endforeach
+            @if ($activeDepartments->isEmpty())
+                <div class="rounded-7 bg-mc-surface-indigo p-space-10 text-center text-sm text-mc-ink/75">
+                    Clinical departments are being configured. Browse the <a href="{{ route('doctors.index', ['currency' => $currencyCode]) }}" class="text-mc-link underline">Doctor Directory</a>.
                 </div>
-
-                <div data-mc-reveal="scaleIn" class="lg:col-span-4 rounded-7 mc-soft-card bg-mc-surface-indigo p-space-8 text-center">
-                    <div class="overflow-hidden rounded-6 bg-mc-white/60 p-space-6">
-                        <img id="dept-showcase-image" src="{{ asset('images/medicore/organ-heart.webp') }}" alt="Cardiology 3D anatomical illustration"
-                            class="w-60 h-60 mx-auto object-contain">
+            @else
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-8 items-center">
+                    <div class="lg:col-span-4 space-y-space-6" data-mc-stagger>
+                        @foreach ($leftDepartments as $index => $dept)
+                            @php $deptImg = $dept->icon ?: ($deptIconMap[$dept->slug] ?? 'organ-heart.webp'); @endphp
+                            <button type="button"
+                                data-dept-card
+                                aria-pressed="{{ $index === 0 ? 'true' : 'false' }}"
+                                data-dept-name="{{ $dept->name }}"
+                                data-dept-desc="{{ $dept->description }}"
+                                data-dept-img="{{ asset('images/medicore/'.ltrim((string) $deptImg, '/')) }}"
+                                data-dept-url="{{ route('doctors.index', ['department_id' => $dept->id, 'currency' => $currencyCode]) }}"
+                                class="w-full text-center rounded-7 mc-soft-card p-space-9 transition duration-base ease-standard {{ $index === 0 ? 'bg-mc-surface-lavender -translate-y-0.5' : 'bg-mc-white hover:bg-mc-surface-indigo' }}">
+                                <p class="font-display text-lg font-semibold">{{ $dept->name }}</p>
+                                <p class="mt-space-2 text-sm text-mc-ink/75">{{ $dept->description }}</p>
+                                <p class="mt-space-2 text-xs font-semibold text-mc-ink/70">{{ $dept->doctors_count ?? 0 }} specialists</p>
+                            </button>
+                        @endforeach
                     </div>
-                    <h3 id="dept-showcase-title" class="mt-space-6 font-display text-lg font-semibold">Cardiology</h3>
-                    <p id="dept-showcase-desc" class="mt-space-2 text-sm text-mc-ink/80">Expert heart care, prevention, and treatment plans tailored to you.</p>
-                    <div class="mt-space-7">
-                        <a id="dept-showcase-link" href="{{ route('doctors.index', ['department_id' => $departments->firstWhere('slug', 'cardiology')?->id, 'currency' => $currencyCode]) }}"
-                            class="inline-flex items-center justify-center rounded-lg bg-mc-primary px-space-8 py-space-5 text-sm font-semibold text-mc-ink transition duration-fast hover:bg-mc-surface-lavender">
-                            View department doctors
-                        </a>
+
+                    <div data-mc-reveal="scaleIn" class="lg:col-span-4 rounded-7 mc-soft-card bg-mc-surface-indigo p-space-8 text-center">
+                        <div class="overflow-hidden rounded-6 bg-mc-white/60 p-space-6">
+                            <img id="dept-showcase-image" src="{{ asset('images/medicore/'.ltrim((string) $firstDeptImg, '/')) }}" alt="{{ $firstDept?->name ?? 'Department' }} 3D anatomical illustration"
+                                class="w-60 h-60 mx-auto object-contain">
+                        </div>
+                        <h3 id="dept-showcase-title" class="mt-space-6 font-display text-lg font-semibold">{{ $firstDept?->name }}</h3>
+                        <p id="dept-showcase-desc" class="mt-space-2 text-sm text-mc-ink/80">{{ $firstDept?->description }}</p>
+                        <div class="mt-space-7">
+                            <a id="dept-showcase-link" href="{{ route('doctors.index', ['department_id' => $firstDept?->id, 'currency' => $currencyCode]) }}"
+                                class="inline-flex items-center justify-center rounded-lg bg-mc-primary px-space-8 py-space-5 text-sm font-semibold text-mc-ink transition duration-fast hover:bg-mc-surface-lavender">
+                                View department doctors
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4 space-y-space-6" data-mc-stagger>
+                        @foreach ($rightDepartments as $dept)
+                            @php $deptImg = $dept->icon ?: ($deptIconMap[$dept->slug] ?? 'organ-heart.webp'); @endphp
+                            <button type="button"
+                                data-dept-card
+                                aria-pressed="false"
+                                data-dept-name="{{ $dept->name }}"
+                                data-dept-desc="{{ $dept->description }}"
+                                data-dept-img="{{ asset('images/medicore/'.ltrim((string) $deptImg, '/')) }}"
+                                data-dept-url="{{ route('doctors.index', ['department_id' => $dept->id, 'currency' => $currencyCode]) }}"
+                                class="w-full text-center rounded-7 mc-soft-card bg-mc-white hover:bg-mc-surface-indigo p-space-9 transition duration-base ease-standard">
+                                <p class="font-display text-lg font-semibold">{{ $dept->name }}</p>
+                                <p class="mt-space-2 text-sm text-mc-ink/75">{{ $dept->description }}</p>
+                                <p class="mt-space-2 text-xs font-semibold text-mc-ink/70">{{ $dept->doctors_count ?? 0 }} specialists</p>
+                            </button>
+                        @endforeach
                     </div>
                 </div>
-
-                <div class="lg:col-span-4 space-y-space-6" data-mc-stagger>
-                    @foreach (array_slice($departmentCards, 3, 3) as $deptCard)
-                        @php $matchedDept = $departments->firstWhere('slug', $deptCard['slug']); @endphp
-                        <button type="button"
-                            data-dept-card
-                            aria-pressed="false"
-                            data-dept-name="{{ $deptCard['name'] }}"
-                            data-dept-desc="{{ $deptCard['desc'] }}"
-                            data-dept-img="{{ asset('images/medicore/'.$deptCard['image']) }}"
-                            data-dept-url="{{ route('doctors.index', ['department_id' => $matchedDept?->id, 'currency' => $currencyCode]) }}"
-                            class="w-full text-center rounded-7 mc-soft-card bg-mc-white hover:bg-mc-surface-indigo p-space-9 transition duration-base ease-standard">
-                            <p class="font-display text-lg font-semibold">{{ $deptCard['name'] }}</p>
-                            <p class="mt-space-2 text-sm text-mc-ink/75">{{ $deptCard['desc'] }}</p>
-                        </button>
-                    @endforeach
-                </div>
-            </div>
+            @endif
         </div>
     </section>
 
     {{-- Section 6: Featured Doctors & 250+ Specialists Silk Bento --}}
+    @php
+        $featuredList = $doctors
+            ->reject(fn ($d) => $heroDoctor && $d->id === $heroDoctor->id)
+            ->values();
+        if ($featuredList->isEmpty()) {
+            $featuredList = $doctors->values();
+        }
+        $topThreeDoctors = $featuredList->take(3);
+        $spotlightDoctor = $featuredList->skip(3)->first() ?? $featuredList->first() ?? $heroDoctor;
+    @endphp
     <section class="bg-mc-white py-space-15 max-w-[1280px] mx-auto px-space-6 md:px-space-10">
         <div class="text-center max-w-2xl mx-auto mb-space-11">
             <p class="inline-flex items-center gap-space-3 text-sm font-medium text-mc-ink/75" data-mc-reveal="slideUp">
@@ -302,23 +332,24 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-space-8" data-mc-stagger>
-            @foreach ([
-                ['name' => 'Dr. Marcus Lee', 'role' => 'Cardiologist', 'img' => 'dr-marcus-lee.webp'],
-                ['name' => 'Dr. Emily Rhodes', 'role' => 'Pediatrician', 'img' => 'dr-emily-rhodes.webp'],
-                ['name' => 'Dr. Aisha Rahman', 'role' => 'Neurologist', 'img' => 'dr-aisha-rahman.webp'],
-            ] as $featured)
-                <div class="mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden h-80">
-                    <img src="{{ asset('images/medicore/'.$featured['img']) }}" alt="{{ $featured['name'] }}" class="mc-img-zoom w-full h-full object-cover">
+            @forelse ($topThreeDoctors as $featured)
+                @php $featuredImg = ltrim((string) ($featured->avatar_path ?: 'images/medicore/dr-marcus-lee.webp'), '/'); @endphp
+                <a href="{{ route('doctors.index', ['department_id' => $featured->department_id, 'currency' => $currencyCode]) }}" class="mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden h-80 block">
+                    <img src="{{ asset($featuredImg) }}" alt="{{ $featured->user?->name }}" class="mc-img-zoom w-full h-full object-cover">
                     <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mc-ink/70 via-mc-ink/20 to-transparent"></div>
                     <div class="absolute inset-x-space-5 bottom-space-5 rounded-xl bg-mc-white/95 backdrop-blur-sm px-space-5 py-space-4 shadow-lg flex items-center gap-space-4">
-                        <img src="{{ asset('images/medicore/'.$featured['img']) }}" alt="" class="w-10 h-10 rounded-md object-cover">
+                        <img src="{{ asset($featuredImg) }}" alt="" class="w-10 h-10 rounded-md object-cover">
                         <div>
-                            <p class="font-display text-base font-semibold leading-tight">{{ $featured['name'] }}</p>
-                            <p class="text-xs text-mc-ink/75">{{ $featured['role'] }}</p>
+                            <p class="font-display text-base font-semibold leading-tight">{{ $featured->user?->name }}</p>
+                            <p class="text-xs text-mc-ink/75">{{ $featured->department?->name ?? $featured->specialization }}</p>
                         </div>
                     </div>
+                </a>
+            @empty
+                <div class="md:col-span-3 rounded-7 bg-mc-bg p-space-10 text-center text-sm text-mc-ink/75">
+                    Doctor profiles are being published. Visit the directory for upcoming schedules.
                 </div>
-            @endforeach
+            @endforelse
         </div>
 
         <div class="mt-space-8 grid grid-cols-1 lg:grid-cols-12 gap-space-8" data-mc-stagger>
@@ -338,20 +369,23 @@
                 </div>
             </div>
 
-            <div class="lg:col-span-7 mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden min-h-[280px]">
-                <img src="{{ asset('images/medicore/dr-sarah-ahmed.webp') }}" alt="Dr. Sarah Ahmed — Orthopedics" class="mc-img-zoom w-full h-80 object-cover">
-                <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mc-ink/70 via-mc-ink/20 to-transparent"></div>
-                <div class="absolute inset-x-space-6 bottom-space-6 rounded-xl bg-mc-white/95 backdrop-blur-sm px-space-6 py-space-4 shadow-lg flex items-center justify-between gap-space-4">
-                    <div class="flex items-center gap-space-4">
-                        <img src="{{ asset('images/medicore/dr-sarah-ahmed.webp') }}" alt="" class="w-10 h-10 rounded-md object-cover">
-                        <div>
-                            <p class="font-display text-base font-semibold leading-tight">Dr. Sarah Ahmed</p>
-                            <p class="text-xs text-mc-ink/75">Joint &amp; Sports Orthopedics</p>
+            @if ($spotlightDoctor)
+                @php $spotlightImg = ltrim((string) ($spotlightDoctor->avatar_path ?: 'images/medicore/dr-sarah-ahmed.webp'), '/'); @endphp
+                <div class="lg:col-span-7 mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden min-h-[280px]">
+                    <img src="{{ asset($spotlightImg) }}" alt="{{ $spotlightDoctor->user?->name }} — {{ $spotlightDoctor->specialization }}" class="mc-img-zoom w-full h-80 object-cover">
+                    <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mc-ink/70 via-mc-ink/20 to-transparent"></div>
+                    <div class="absolute inset-x-space-6 bottom-space-6 rounded-xl bg-mc-white/95 backdrop-blur-sm px-space-6 py-space-4 shadow-lg flex items-center justify-between gap-space-4">
+                        <div class="flex items-center gap-space-4">
+                            <img src="{{ asset($spotlightImg) }}" alt="" class="w-10 h-10 rounded-md object-cover">
+                            <div>
+                                <p class="font-display text-base font-semibold leading-tight">{{ $spotlightDoctor->user?->name }}</p>
+                                <p class="text-xs text-mc-ink/75">{{ $spotlightDoctor->specialization }}</p>
+                            </div>
                         </div>
+                        <a href="{{ route('doctors.index', ['q' => $spotlightDoctor->user?->name, 'currency' => $currencyCode]) }}" class="text-sm font-semibold text-mc-link underline">Book shift</a>
                     </div>
-                    <a href="{{ route('doctors.index', ['q' => 'Sarah Ahmed', 'currency' => $currencyCode]) }}" class="text-sm font-semibold text-mc-link underline">Book shift</a>
                 </div>
-            </div>
+            @endif
         </div>
     </section>
 

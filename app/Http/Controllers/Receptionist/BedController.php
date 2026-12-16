@@ -25,13 +25,18 @@ class BedController extends Controller
         Gate::authorize('viewAny', Admission::class);
 
         $wards = Ward::query()
-            ->with(['beds.currentAdmission.patient', 'beds.currentAdmission.wardStays'])
+            ->with([
+                'beds' => static fn ($q) => $q->orderBy('id'),
+                'beds.currentAdmission.patient',
+                'beds.currentAdmission.admittingDoctor.user',
+                'beds.currentAdmission.wardStays',
+            ])
             ->where('is_active', true)
             ->orderBy('id')
             ->get();
 
         $activeAdmissions = Admission::query()
-            ->with(['patient', 'admittingDoctor.user', 'currentBed.ward', 'wardStays.ward'])
+            ->with(['patient', 'admittingDoctor.user', 'currentBed.ward', 'wardStays.ward', 'wardStays.bed'])
             ->where('status', 'admitted')
             ->orderByDesc('admitted_at')
             ->get()

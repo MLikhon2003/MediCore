@@ -24,9 +24,16 @@ class ShiftController extends Controller
             ->orderBy('start_time')
             ->get();
 
+        $todayCounters = DoctorShiftCounter::query()
+            ->where('doctor_id', $doctor->id)
+            ->whereDate('shift_date', now()->toDateString())
+            ->get()
+            ->keyBy('doctor_shift_id');
+
         return view('doctor.shifts', [
             'doctor' => $doctor->load('department', 'user'),
             'shifts' => $shifts,
+            'todayCounters' => $todayCounters,
             'dayNames' => [
                 0 => 'Sunday',
                 1 => 'Monday',

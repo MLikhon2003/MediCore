@@ -14,7 +14,7 @@ class ConsultationPolicy
         }
 
         if ($user->role === User::ROLE_DOCTOR) {
-            return true;
+            return $consultation->doctor_id === $user->doctor?->id;
         }
 
         return $user->role === User::ROLE_PATIENT

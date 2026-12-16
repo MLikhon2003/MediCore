@@ -19,7 +19,11 @@ class DirectoryController extends Controller
 
     public function index(Request $request): View
     {
-        $departments = Department::query()->where('is_active', true)->orderBy('name')->get();
+        $departments = Department::query()
+            ->where('is_active', true)
+            ->withCount(['doctors' => static fn ($q) => $q->where('is_available', true)])
+            ->orderBy('name')
+            ->get();
         $currencies = Currency::query()->where('is_active', true)->orderByDesc('is_primary')->get();
 
         $selectedCurrencyCode = strtoupper((string) $request->query('currency', 'BDT'));
@@ -155,6 +159,7 @@ class DirectoryController extends Controller
                 'department_id' => $doctor->department_id,
                 'qualification' => $doctor->qualification,
                 'specialization' => $doctor->specialization,
+                'registration_no' => $doctor->registration_no,
                 'bio' => $doctor->bio,
                 'avatar_path' => $doctor->avatar_path,
                 'fee_bdt' => $feeBdt,

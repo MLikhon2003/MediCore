@@ -36,6 +36,82 @@ export function initAiDrawer() {
         }
     });
 
+    const escapeHtml = (str) =>
+        String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+
+    const formatInlineMarkdown = (escaped) =>
+        escaped.replace(/\*\*([^\n*]+?)\*\*/g, '<strong class="font-semibold text-mc-ink">$1</strong>');
+
+    const formatCopilotMessage = (rawText) => {
+        const escapedLines = escapeHtml(rawText).split(/\r?\n/);
+        const html = [];
+        let paragraphLines = [];
+        let listType = null;
+        let listItems = [];
+
+        const flushParagraph = () => {
+            if (paragraphLines.length === 0) return;
+            html.push(`<p class="leading-relaxed">${paragraphLines.join('<br>')}</p>`);
+            paragraphLines = [];
+        };
+
+        const flushList = () => {
+            if (!listType || listItems.length === 0) return;
+            const cls =
+                listType === 'ol'
+                    ? 'list-decimal pl-space-8 my-space-3 space-y-space-2'
+                    : 'list-disc pl-space-8 my-space-3 space-y-space-2';
+            const tag = listType === 'ol' ? 'ol' : 'ul';
+            html.push(`<${tag} class="${cls}">${listItems.join('')}</${tag}>`);
+            listType = null;
+            listItems = [];
+        };
+
+        escapedLines.forEach((rawLine) => {
+            const trimmed = rawLine.trim();
+            if (trimmed === '') {
+                flushParagraph();
+                flushList();
+                return;
+            }
+
+            const ulMatch = trimmed.match(/^(?:\*|-|\u2022)\s+(.+)$/);
+            if (ulMatch) {
+                flushParagraph();
+                if (listType !== 'ul') {
+                    flushList();
+                    listType = 'ul';
+                }
+                listItems.push(`<li>${formatInlineMarkdown(ulMatch[1])}</li>`);
+                return;
+            }
+
+            const olMatch = trimmed.match(/^\d+\.\s+(.+)$/);
+            if (olMatch) {
+                flushParagraph();
+                if (listType !== 'ol') {
+                    flushList();
+                    listType = 'ol';
+                }
+                listItems.push(`<li>${formatInlineMarkdown(olMatch[1])}</li>`);
+                return;
+            }
+
+            flushList();
+            paragraphLines.push(formatInlineMarkdown(trimmed));
+        });
+
+        flushParagraph();
+        flushList();
+
+        return html.join('');
+    };
+
     const appendBubble = (text, isUser, extra = {}) => {
         if (!thread) return;
         const box = document.createElement('div');
@@ -43,10 +119,17 @@ export function initAiDrawer() {
             ? 'rounded-lg border border-mc-ink bg-mc-surface-lavender p-space-6 ml-space-8'
             : 'rounded-lg border border-mc-ink bg-mc-white p-space-6 mr-space-4 space-y-space-3';
 
-        const p = document.createElement('p');
-        p.className = 'whitespace-pre-line';
-        p.textContent = text;
-        box.appendChild(p);
+        if (isUser) {
+            const p = document.createElement('p');
+            p.className = 'whitespace-pre-line leading-relaxed';
+            p.textContent = text;
+            box.appendChild(p);
+        } else {
+            const body = document.createElement('div');
+            body.className = 'leading-relaxed space-y-space-2';
+            body.innerHTML = formatCopilotMessage(text);
+            box.appendChild(body);
+        }
 
         if (!isUser && extra.fallback) {
             const note = document.createElement('p');
@@ -162,6 +245,20 @@ export function initAiDrawer() {
             });
 
             const data = await res.json();
+            if (Array.isArray(data.available_models) && data.available_models.length > 0) {
+                ['groq_model_primary', 'groq_model_fallback'].forEach((selectId) => {
+                    const sel = document.getElementById(selectId);
+                    if (!sel) return;
+                    data.available_models.forEach((m) => {
+                        if (!Array.from(sel.options).some((opt) => opt.value === m)) {
+                            const opt = document.createElement('option');
+                            opt.value = m;
+                            opt.textContent = m;
+                            sel.prepend(opt);
+                        }
+                    });
+                });
+            }
             groqStatusEl.classList.remove('bg-mc-surface-indigo');
             groqStatusEl.classList.add(data.ok ? 'bg-mc-surface-lavender' : 'bg-mc-surface-pink');
             groqStatusEl.textContent = data.message || (res.ok ? 'Check complete.' : 'Validation failed.');

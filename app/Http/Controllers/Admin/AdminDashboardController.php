@@ -5,10 +5,15 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateGroqSettingsRequest;
 use App\Models\AiInteraction;
+use App\Models\Appointment;
 use App\Models\AuditLog;
+use App\Models\Bed;
 use App\Models\Currency;
 use App\Models\Department;
 use App\Models\Doctor;
+use App\Models\Invoice;
+use App\Models\Patient;
+use App\Models\Payment;
 use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Ward;
@@ -16,6 +21,7 @@ use App\Services\GroqCopilotService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class AdminDashboardController extends Controller
@@ -27,11 +33,29 @@ class AdminDashboardController extends Controller
         $maskedKey = SystemSetting::maskedSecret('groq_api_key');
         $hasEnvFallback = ! empty(config('services.groq.api_key'));
 
+        $staffRoles = [User::ROLE_ADMIN, User::ROLE_DOCTOR, User::ROLE_RECEPTIONIST];
+        $rawRevenueBdt = Payment::query()->selectRaw('COALESCE(SUM(amount_bdt), 0) as total')->value('total');
+        $rawOutstandingBdt = Invoice::query()
+            ->where('status', '!=', 'void')
+            ->selectRaw('COALESCE(SUM(total_bdt - paid_bdt), 0) as total')
+            ->value('total');
+
         return view('admin.dashboard', [
+            'overviewStats' => [
+                'total_staff' => User::query()->whereIn('role', $staffRoles)->count(),
+                'active_staff' => User::query()->whereIn('role', $staffRoles)->where('is_active', true)->count(),
+                'online_patients' => Patient::query()->whereNotNull('user_id')->count(),
+                'walkin_patients' => Patient::query()->whereNull('user_id')->count(),
+                'todays_appointments' => Appointment::query()->whereDate('appointment_date', now()->toDateString())->count(),
+                'occupied_beds' => Bed::query()->where('status', 'occupied')->count(),
+                'total_beds' => Bed::query()->count(),
+                'revenue_collected_bdt' => bcadd((string) ($rawRevenueBdt ?? '0'), '0.00', 2),
+                'outstanding_balance_bdt' => bcadd((string) ($rawOutstandingBdt ?? '0'), '0.00', 2),
+            ],
             'departments' => Department::query()->withCount('doctors')->orderBy('id')->get(),
             'staffUsers' => User::query()->where('role', '!=', User::ROLE_PATIENT)->orderBy('id')->get(),
             'doctors' => Doctor::query()->with(['user', 'department'])->orderBy('id')->get(),
-            'wards' => Ward::query()->with('beds')->orderBy('id')->get(),
+            'wards' => Ward::query()->with(['beds' => static fn ($q) => $q->orderBy('id')])->orderBy('id')->get(),
             'currencies' => Currency::query()->orderByDesc('is_primary')->orderBy('code')->get(),
             'aiInteractions' => AiInteraction::query()->with('user:id,name,role')->orderByDesc('id')->limit(20)->get(),
             'aiStats' => [
@@ -45,6 +69,7 @@ class AdminDashboardController extends Controller
                 'has_env_fallback' => $hasEnvFallback,
                 'model_primary' => $this->groqCopilotService->resolvePrimaryModel(),
                 'model_fallback' => $this->groqCopilotService->resolveFallbackModel(),
+                'available_models' => $this->groqCopilotService->availableModelOptions(),
                 'enabled' => $this->groqCopilotService->isEnabled(),
             ],
             'auditLogs' => AuditLog::query()->with('actor:id,name,role')->orderByDesc('id')->limit(30)->get(),
@@ -108,7 +133,13 @@ class AdminDashboardController extends Controller
             return redirect()->route('admin.dashboard')->withErrors(['user' => 'You cannot deactivate your own admin account.']);
         }
 
-        $user->update(['is_active' => ! $user->is_active]);
+        $user->forceFill(['is_active' => ! $user->is_active])->save();
+
+        if (! $user->is_active) {
+            DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->delete();
+        }
 
         return redirect()->route('admin.dashboard')
             ->with('status', "{$user->name} is now ".($user->is_active ? 'active' : 'inactive').'.');

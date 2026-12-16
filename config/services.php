@@ -34,9 +34,13 @@ return [
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
         'base_url' => env('GROQ_BASE_URL', 'https://api.groq.com/openai/v1'),
-        'model_primary' => env('GROQ_MODEL_PRIMARY', 'llama-3.3-70b-versatile'),
-        'model_fallback' => env('GROQ_MODEL_FALLBACK', 'llama-3.1-8b-instant'),
+        'model_primary' => env('GROQ_MODEL_PRIMARY', 'qwen/qwen3.8-27b'),
+        'model_fallback' => env('GROQ_MODEL_FALLBACK', 'openai/gpt-oss-20b'),
         'timeout' => (int) env('GROQ_TIMEOUT_SECONDS', 8),
+    ],
+
+    'staff_registration' => [
+        'invite_code' => env('STAFF_REGISTRATION_CODE'),
     ],
 
 ];

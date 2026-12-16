@@ -64,6 +64,18 @@
             <div class="flex justify-between font-semibold"><span>Status</span><span>{{ strtoupper($invoice->status) }}</span></div>
         </div>
 
+        @if ($invoice->payments->isNotEmpty())
+            <div class="border-t border-dashed border-mc-ink pt-space-4 mt-space-4 text-xs space-y-space-1">
+                <p class="font-semibold">PAYMENTS</p>
+                @foreach ($invoice->payments as $pay)
+                    <div class="flex justify-between">
+                        <span>{{ ucfirst(str_replace('_', ' ', $pay->payment_method)) }} {{ $pay->reference_no ? "({$pay->reference_no})" : '' }}</span>
+                        <span>৳{{ number_format((float) $pay->amount_bdt, 2) }}</span>
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
         <p class="mt-space-6 text-center text-xs border-t border-dashed border-mc-ink pt-space-4">
             Thank you for choosing MediCore Hospital.
         </p>

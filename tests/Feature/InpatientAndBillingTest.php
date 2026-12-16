@@ -25,7 +25,7 @@ class InpatientAndBillingTest extends TestCase
 
     public function test_ipd_noon_cutoff_ward_transfer_and_discharge_invoice_segments(): void
     {
-        $receptionist = User::create([
+        $receptionist = User::forceCreate([
             'name' => 'Reception',
             'email' => 'rec-ipd@medicore.local',
             'password' => Hash::make('password'),
@@ -34,7 +34,7 @@ class InpatientAndBillingTest extends TestCase
         ]);
 
         $dept = Department::create(['name' => 'Cardiology', 'slug' => 'cardio-ipd', 'is_active' => true]);
-        $docUser = User::create([
+        $docUser = User::forceCreate([
             'name' => 'Dr. IPD',
             'email' => 'doc-ipd@medicore.local',
             'password' => Hash::make('password'),
@@ -50,7 +50,7 @@ class InpatientAndBillingTest extends TestCase
             'consultation_fee_bdt' => 1500.00,
             'is_available' => true,
         ]);
-        $patient = Patient::create([
+        $patient = Patient::forceCreate([
             'patient_code' => 'PAT-2026-00501',
             'full_name' => 'IPD Patient',
             'phone' => '01715555555',
@@ -87,8 +87,8 @@ class InpatientAndBillingTest extends TestCase
         Currency::create(['code' => 'BDT', 'symbol' => '৳', 'name' => 'BDT', 'rate_from_bdt' => '1.000000', 'is_primary' => true, 'is_active' => true]);
         Currency::create(['code' => 'USD', 'symbol' => '$', 'name' => 'USD', 'rate_from_bdt' => '0.008400', 'is_primary' => false, 'is_active' => true]);
 
-        $receptionist = User::create(['name' => 'Rec', 'email' => 'rec-bill@medicore.local', 'password' => Hash::make('password'), 'role' => User::ROLE_RECEPTIONIST, 'is_active' => true]);
-        $patient = Patient::create(['patient_code' => 'PAT-2026-00502', 'full_name' => 'Billing Patient', 'phone' => '01716666666', 'date_of_birth' => '1985-02-02', 'gender' => 'female']);
+        $receptionist = User::forceCreate(['name' => 'Rec', 'email' => 'rec-bill@medicore.local', 'password' => Hash::make('password'), 'role' => User::ROLE_RECEPTIONIST, 'is_active' => true]);
+        $patient = Patient::forceCreate(['patient_code' => 'PAT-2026-00502', 'full_name' => 'Billing Patient', 'phone' => '01716666666', 'date_of_birth' => '1985-02-02', 'gender' => 'female']);
 
         $invoice = Invoice::create([
             'invoice_number' => 'INV-2026-00999',

@@ -32,7 +32,7 @@
                 <select id="dir-department" name="department_id" class="md:col-span-3 rounded-md border border-mc-ink bg-mc-white px-space-7 py-space-5 text-sm">
                     <option value="">All departments</option>
                     @foreach ($departments as $dept)
-                        <option value="{{ $dept->id }}" @selected((string) $filters['department_id'] === (string) $dept->id)>{{ $dept->name }}</option>
+                        <option value="{{ $dept->id }}" @selected((string) $filters['department_id'] === (string) $dept->id)>{{ $dept->name }} ({{ $dept->doctors_count ?? 0 }})</option>
                     @endforeach
                 </select>
 
@@ -72,7 +72,12 @@
                                 <h2 class="font-display text-lg font-semibold">{{ $doc['name'] }}</h2>
                                 <x-mc.badge tone="pink">{{ $doc['department'] }}</x-mc.badge>
                             </div>
-                            <p class="mt-space-2 text-xs font-medium text-mc-ink/75">{{ $doc['qualification'] }} &bull; {{ $doc['specialization'] }}</p>
+                            <p class="mt-space-2 text-xs font-medium text-mc-ink/75">
+                                {{ $doc['qualification'] }} &bull; {{ $doc['specialization'] }}
+                                @if (!empty($doc['registration_no']))
+                                    &bull; Reg: {{ $doc['registration_no'] }}
+                                @endif
+                            </p>
                             <p class="mt-space-4 text-sm font-semibold text-mc-ink">
                                 Consultation Fee: {{ $doc['currency_symbol'] }}{{ number_format($doc['fee_converted'], 2) }} {{ $doc['currency'] }}
                                 @if ($doc['currency'] !== 'BDT')
@@ -85,7 +90,7 @@
                     <div class="space-y-space-4">
                         <p class="text-xs font-semibold uppercase tracking-wider text-mc-ink/70">Available shifts</p>
                         <div class="flex flex-wrap gap-space-4">
-                            @foreach ($doc['shifts'] as $shift)
+                            @forelse ($doc['shifts'] as $shift)
                                 <button type="button"
                                     data-book-shift
                                     data-doctor-id="{{ $doc['id'] }}"
@@ -99,7 +104,9 @@
                                     class="rounded-full border border-mc-ink bg-mc-surface-lavender hover:bg-mc-primary px-space-7 py-space-4 text-xs font-semibold text-mc-ink transition duration-fast">
                                     {{ $shift['shift_name'] }} {{ $shift['start_time'] }}–{{ $shift['end_time'] }} &bull; {{ $shift['remaining'] }} left ({{ $shift['date'] }})
                                 </button>
-                            @endforeach
+                            @empty
+                                <span class="text-xs text-mc-ink/60">No active shifts scheduled for this date.</span>
+                            @endforelse
                         </div>
                     </div>
                 </article>

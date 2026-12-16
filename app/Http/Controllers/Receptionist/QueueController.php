@@ -9,6 +9,7 @@ use App\Models\Appointment;
 use App\Models\Bed;
 use App\Models\Doctor;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Services\QueueService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class QueueController extends Controller
         $selectedDate = (string) $request->query('date', now()->toDateString());
 
         $appointments = Appointment::query()
-            ->with(['patient', 'doctor.user', 'doctor.department', 'doctorShift', 'vital', 'invoice'])
+            ->with(['patient', 'doctor.user', 'doctor.department', 'doctorShift', 'vital', 'consultation', 'invoice'])
             ->whereDate('appointment_date', $selectedDate)
             ->orderBy('queue_order')
             ->orderBy('serial_number')
@@ -35,15 +36,30 @@ class QueueController extends Controller
             ->where('is_available', true)
             ->get();
 
-        $availableBedsCount = Bed::query()->where('status', 'available')->count();
-        $todayCollectionsBdt = (float) Invoice::query()
-            ->whereDate('updated_at', now()->toDateString())
-            ->sum('paid_bdt');
+        $availableBedsCount = Bed::query()
+            ->where('status', 'available')
+            ->whereHas('ward', static fn ($q) => $q->where('is_active', true))
+            ->count();
+
+        $rawCollections = Payment::query()
+            ->whereDate('paid_at', $selectedDate)
+            ->selectRaw('COALESCE(SUM(amount_bdt), 0) as total')
+            ->value('total');
+        $todayCollectionsBdt = bcadd((string) ($rawCollections ?? '0'), '0.00', 2);
+
+        $recentInvoices = Invoice::query()
+            ->with(['patient', 'items', 'payments'])
+            ->where('status', '!=', 'void')
+            ->orderByRaw("FIELD(status, 'unpaid', 'partial', 'paid')")
+            ->orderByDesc('id')
+            ->limit(10)
+            ->get();
 
         return view('receptionist.dashboard', [
             'selectedDate' => $selectedDate,
             'appointments' => $appointments,
             'doctors' => $doctors,
+            'recentInvoices' => $recentInvoices,
             'stats' => [
                 'total_bookings' => $appointments->whereNotIn('status', ['cancelled'])->count(),
                 'checked_in_waiting' => $appointments->where('status', 'checked_in')->count(),

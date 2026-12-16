@@ -42,14 +42,27 @@
                     <input type="checkbox" name="remember" value="1" class="rounded-sm border-mc-ink">
                     <span>Remember me</span>
                 </label>
-                <a href="{{ route('register') }}" class="text-mc-link underline">Create patient account</a>
             </div>
 
             <button type="submit"
-                class="w-full rounded-full bg-mc-primary border border-mc-ink px-space-10 py-space-7 text-base font-semibold text-mc-ink shadow-sm transition duration-fast hover:bg-mc-surface-lavender">
+                class="w-full rounded-full bg-mc-primary border border-mc-ink px-space-10 py-space-7 text-base font-semibold text-mc-ink shadow-sm transition duration-fast hover:bg-mc-surface-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link focus-visible:ring-offset-2">
                 Sign in
             </button>
         </form>
+
+        <div class="mt-space-9 pt-space-8 border-t border-mc-ink/20 space-y-space-5">
+            <p class="text-center text-xs font-medium text-mc-ink/70">New to MediCore? Choose your registration type</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-4">
+                <a href="{{ route('register') }}"
+                    class="inline-flex items-center justify-center rounded-lg border border-mc-ink bg-mc-white px-space-6 py-space-5 text-sm font-semibold text-mc-ink shadow-sm transition duration-fast hover:bg-mc-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link focus-visible:ring-offset-2">
+                    Create patient account
+                </a>
+                <a href="{{ route('register.staff') }}"
+                    class="inline-flex items-center justify-center rounded-lg border border-mc-ink bg-mc-surface-indigo px-space-6 py-space-5 text-sm font-semibold text-mc-ink shadow-sm transition duration-fast hover:bg-mc-surface-lavender focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link focus-visible:ring-offset-2">
+                    Staff registration
+                </a>
+            </div>
+        </div>
     </main>
 </body>
 </html>

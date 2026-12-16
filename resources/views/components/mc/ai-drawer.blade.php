@@ -5,6 +5,7 @@
         request()->routeIs('receptionist.invoices.*') => 'billing',
         request()->routeIs('receptionist.*') => 'triage',
         request()->routeIs('patient.*') => 'patient_explain',
+        request()->routeIs('admin.*') => 'admin',
         default => 'department',
     };
 
@@ -13,6 +14,7 @@
         'billing' => 'Billing Audit Assistant',
         'triage' => 'Reception Triage Copilot',
         'patient_explain' => 'Patient Visit Explainer',
+        'admin' => 'Hospital Governance Copilot',
         default => 'Department Guide',
     };
 
@@ -21,6 +23,7 @@
         'billing' => ['Verify invoice subtotal, discount cap & currency math', 'Explain IPD noon-cutoff bed segment charges'],
         'triage' => ['Evaluate triage priority from vital thresholds', 'Recommend urgent vs normal queue handling'],
         'patient_explain' => ['Explain my latest consultation notes in plain English', 'How do I claim or cancel an appointment?'],
+        'admin' => ['Summarize hospital operations, bed occupancy & telemetry', 'Check AI Copilot fallback rate & governance posture'],
         default => ['Which department should I book for chest tightness?', 'Which specialist handles child fever or skin rashes?'],
     };
 
@@ -62,8 +65,8 @@
             @endforeach
         </div>
 
-        <div id="ai-thread" aria-live="polite" class="flex-1 overflow-y-auto p-space-8 space-y-space-5 text-sm">
-            <div class="rounded-lg border border-mc-ink bg-mc-surface-indigo p-space-6">
+        <div id="ai-thread" aria-live="polite" class="flex-1 overflow-y-auto p-space-8 space-y-space-5 text-sm leading-relaxed">
+            <div class="rounded-lg border border-mc-ink bg-mc-surface-indigo p-space-6 leading-relaxed">
                 Ask a question or pick a quick prompt above. All PII/PHI fields are stripped before leaving MediCore.
             </div>
         </div>

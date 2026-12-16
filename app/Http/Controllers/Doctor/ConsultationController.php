@@ -36,7 +36,7 @@ class ConsultationController extends Controller
 
         $pastConsultations = $activeAppointment
             ? Consultation::query()
-                ->with('doctor.user')
+                ->with(['doctor.user', 'appointment.vital'])
                 ->where('patient_id', $activeAppointment->patient_id)
                 ->where('appointment_id', '!=', $activeAppointment->id)
                 ->orderByDesc('id')
@@ -50,6 +50,11 @@ class ConsultationController extends Controller
             'appointments' => $appointments,
             'activeAppointment' => $activeAppointment,
             'pastConsultations' => $pastConsultations,
+            'queueStats' => [
+                'total_active' => $appointments->whereNotIn('status', ['cancelled', 'no_show'])->count(),
+                'waiting' => $appointments->where('status', 'checked_in')->count(),
+                'completed' => $appointments->where('status', 'completed')->count(),
+            ],
         ]);
     }
 
@@ -63,7 +68,7 @@ class ConsultationController extends Controller
         $appointment->load(['patient', 'doctor.department', 'doctor.user', 'doctorShift', 'vital', 'consultation', 'invoice']);
 
         $pastConsultations = Consultation::query()
-            ->with('doctor.user')
+            ->with(['doctor.user', 'appointment.vital'])
             ->where('patient_id', $appointment->patient_id)
             ->where('appointment_id', '!=', $appointment->id)
             ->orderByDesc('id')

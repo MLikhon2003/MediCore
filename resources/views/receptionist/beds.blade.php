@@ -43,6 +43,7 @@
                             <div class="text-xs space-y-space-1">
                                 <p class="font-semibold">{{ $bed->currentAdmission->patient?->full_name }}</p>
                                 <p>{{ $bed->currentAdmission->patient?->patient_code }} &bull; {{ $bed->currentAdmission->admission_code }}</p>
+                                <p>Doctor: {{ $bed->currentAdmission->admittingDoctor?->user?->name ?? 'Assigned' }}</p>
                                 <p>Admitted: {{ $bed->currentAdmission->admitted_at?->format('M d, H:i') }}</p>
                             </div>
                         @elseif ($bed->status === 'available')
@@ -74,6 +75,13 @@
                             Segments: {{ $adm->wardStays->count() }} &bull;
                             Accrued Noon-Cutoff Preview: <strong>{{ $adm->getAttribute('preview_days') }} day(s) &bull; ৳{{ number_format((float) $adm->getAttribute('preview_total_bdt'), 2) }} BDT</strong>
                         </p>
+                        <div class="flex flex-wrap gap-space-2 pt-space-1">
+                            @foreach ($adm->wardStays as $stay)
+                                <span class="rounded-full border border-mc-ink/40 bg-mc-white px-space-4 py-space-1 text-xs">
+                                    {{ $stay->ward?->name }} ({{ $stay->bed?->bed_number }}) &bull; ৳{{ number_format((float) $stay->daily_rate_bdt_snapshot, 0) }}/d{{ $stay->ended_at ? " • {$stay->billed_days}d billed" : ' • active' }}
+                                </span>
+                            @endforeach
+                        </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-space-4">
                         <form method="POST" action="{{ route('receptionist.admissions.transfer', $adm) }}" class="flex items-center gap-space-3">

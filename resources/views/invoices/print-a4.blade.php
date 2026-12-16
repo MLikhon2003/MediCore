@@ -39,6 +39,9 @@
                 @if ($invoice->appointment)
                     <p class="mt-space-2">OPD Serial {{ $invoice->appointment->formattedSerial() }}</p>
                     <p>Doctor: {{ $invoice->appointment->doctor?->user?->name }}</p>
+                    @if ($invoice->appointment->consultation)
+                        <p>Diagnosis: {{ $invoice->appointment->consultation->diagnosis }}</p>
+                    @endif
                 @elseif ($invoice->admission)
                     <p class="mt-space-2">IPD Admission: {{ $invoice->admission->admission_code }}</p>
                     <p>Admitted: {{ $invoice->admission->admitted_at?->format('Y-m-d H:i') }}</p>
@@ -47,6 +50,18 @@
                 @endif
             </div>
         </section>
+
+        @if ($invoice->admission && $invoice->admission->wardStays->isNotEmpty())
+            <section class="mb-space-6 rounded-md border border-mc-ink p-space-5 text-xs space-y-space-1">
+                <p class="font-semibold uppercase tracking-wider">Inpatient ward stay breakdown</p>
+                @foreach ($invoice->admission->wardStays as $stay)
+                    <div class="flex justify-between">
+                        <span>{{ $stay->ward?->name }} ({{ $stay->bed?->bed_number }})</span>
+                        <span>{{ $stay->billed_days }} day(s) @ ৳{{ number_format((float) $stay->daily_rate_bdt_snapshot, 2) }}</span>
+                    </div>
+                @endforeach
+            </section>
+        @endif
 
         <table class="w-full text-left border-collapse text-sm mb-space-8">
             <thead>
@@ -94,6 +109,18 @@
             <div class="flex justify-between"><span>Paid</span><span>৳{{ number_format((float) $invoice->paid_bdt, 2) }}</span></div>
             <div class="flex justify-between font-semibold"><span>Balance Due</span><span>৳{{ number_format((float) $balance, 2) }}</span></div>
         </div>
+
+        @if ($invoice->payments->isNotEmpty())
+            <section class="mt-space-6 rounded-md border border-mc-ink p-space-5 text-xs space-y-space-1">
+                <p class="font-semibold uppercase tracking-wider">Payment transactions</p>
+                @foreach ($invoice->payments as $pay)
+                    <div class="flex justify-between">
+                        <span>{{ ucfirst(str_replace('_', ' ', $pay->payment_method)) }}{{ $pay->reference_no ? " (Ref: {$pay->reference_no})" : '' }} &bull; {{ $pay->paid_at?->format('Y-m-d H:i') }}</span>
+                        <span>৳{{ number_format((float) $pay->amount_bdt, 2) }} ({{ number_format((float) $pay->paid_amount_foreign, 2) }} {{ $pay->paid_currency_code }})</span>
+                    </div>
+                @endforeach
+            </section>
+        @endif
 
         <footer class="mt-space-14 pt-space-8 border-t border-mc-ink/40 grid grid-cols-2 gap-space-12 text-xs">
             <div>

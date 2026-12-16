@@ -46,7 +46,8 @@
     <x-mc.card class="lg:col-span-7">
         <h2 class="font-display text-lg font-semibold mb-space-6">Configured shifts</h2>
         <div class="space-y-space-4">
-            @foreach ($shifts as $shift)
+            @forelse ($shifts as $shift)
+                @php $todayCounter = ($todayCounters ?? collect())->get($shift->id); @endphp
                 <form method="POST" action="{{ route('doctor.shifts.update', $shift) }}" class="rounded-lg border border-mc-ink bg-mc-bg p-space-6 grid grid-cols-1 sm:grid-cols-6 gap-space-4 items-end text-sm">
                     @csrf
                     @method('PUT')
@@ -54,6 +55,9 @@
                     <div class="sm:col-span-2">
                         <p class="text-xs font-semibold text-mc-ink/70">{{ $dayNames[$shift->day_of_week] ?? 'Day' }}</p>
                         <input name="shift_name" type="text" value="{{ $shift->shift_name }}" required class="mt-space-1 w-full rounded-md border border-mc-ink bg-mc-white px-space-4 py-space-2 text-xs">
+                        @if ($todayCounter)
+                            <p class="mt-space-1 text-xs text-mc-ink/70">Today: {{ $todayCounter->active_bookings_count }}/{{ $todayCounter->patient_limit }} booked (Last #{{ str_pad((string) $todayCounter->last_issued_serial, 2, '0', STR_PAD_LEFT) }})</p>
+                        @endif
                     </div>
                     <div>
                         <label class="text-xs">Start</label>
@@ -72,7 +76,9 @@
                         <button type="submit" class="w-full rounded-full border border-mc-ink bg-mc-primary px-space-4 py-space-2 text-xs font-semibold">Save</button>
                     </div>
                 </form>
-            @endforeach
+            @empty
+                <p class="text-sm text-mc-ink/75">No shifts configured yet. Add your first shift using the form.</p>
+            @endforelse
         </div>
     </x-mc.card>
 </div>

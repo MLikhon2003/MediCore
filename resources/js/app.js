@@ -1,4 +1,5 @@
 import './bootstrap';
+import { initAdminDashboard } from './modules/admin-dashboard';
 import { initAiDrawer } from './modules/ai-drawer';
 import { initBedBoard } from './modules/bed-board';
 import { initDepartmentShowcase } from './modules/department-showcase';
@@ -15,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initBedBoard();
     initInvoiceCalc();
     initAiDrawer();
+    initAdminDashboard();
 
     document.querySelectorAll('[data-mc-modal-open]').forEach((btn) => {
         btn.addEventListener('click', () => {

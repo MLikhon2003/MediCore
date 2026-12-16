@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Patient;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BookAppointmentRequest;
+use App\Models\Admission;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\DoctorShift;
@@ -37,9 +38,16 @@ class AppointmentController extends Controller
                 return $appointment;
             });
 
+        $admissions = Admission::query()
+            ->with(['currentBed.ward', 'admittingDoctor.user', 'wardStays.ward', 'wardStays.bed'])
+            ->where('patient_id', $patient->id)
+            ->orderByDesc('admitted_at')
+            ->get();
+
         return view('patient.dashboard', [
             'patient' => $patient,
             'appointments' => $appointments,
+            'admissions' => $admissions,
         ]);
     }
 

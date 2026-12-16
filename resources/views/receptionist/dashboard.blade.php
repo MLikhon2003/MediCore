@@ -37,7 +37,7 @@
     <x-mc.card><p class="text-xs text-mc-ink/70">Today's bookings</p><p class="mt-space-2 font-display text-2xl font-semibold">{{ $stats['total_bookings'] }}</p></x-mc.card>
     <x-mc.card tone="indigo"><p class="text-xs text-mc-ink/70">Checked-in waiting</p><p class="mt-space-2 font-display text-2xl font-semibold">{{ $stats['checked_in_waiting'] }}</p></x-mc.card>
     <x-mc.card tone="lavender"><p class="text-xs text-mc-ink/70">Available beds</p><p class="mt-space-2 font-display text-2xl font-semibold">{{ $stats['available_beds'] }}</p></x-mc.card>
-    <x-mc.card><p class="text-xs text-mc-ink/70">Today's collections (BDT)</p><p class="mt-space-2 font-display text-2xl font-semibold">৳{{ number_format($stats['today_collections_bdt'], 2) }}</p></x-mc.card>
+    <x-mc.card><p class="text-xs text-mc-ink/70">Today's collections (BDT)</p><p class="mt-space-2 font-display text-2xl font-semibold">৳{{ number_format((float) $stats['today_collections_bdt'], 2) }}</p></x-mc.card>
 </section>
 
 <x-mc.card class="overflow-x-auto">
@@ -108,6 +108,44 @@
         </table>
     @endif
 </x-mc.card>
+
+@if (isset($recentInvoices))
+    <x-mc.card class="overflow-x-auto">
+        <h2 class="font-display text-lg font-semibold mb-space-6">Recent &amp; open hospital invoices</h2>
+        @if ($recentInvoices->isEmpty())
+            <p class="text-sm text-mc-ink/75">No hospital invoices generated yet.</p>
+        @else
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-mc-ink bg-mc-surface-indigo">
+                        <th class="p-space-4 font-semibold">Invoice #</th>
+                        <th class="p-space-4 font-semibold">Patient</th>
+                        <th class="p-space-4 font-semibold text-right">Total (BDT)</th>
+                        <th class="p-space-4 font-semibold text-right">Paid (BDT)</th>
+                        <th class="p-space-4 font-semibold">Status</th>
+                        <th class="p-space-4 font-semibold">Desk</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-mc-ink/20">
+                    @foreach ($recentInvoices as $inv)
+                        <tr>
+                            <td class="p-space-4 font-semibold">{{ $inv->invoice_number }}</td>
+                            <td class="p-space-4">{{ $inv->patient?->full_name }} ({{ $inv->patient?->patient_code }})</td>
+                            <td class="p-space-4 text-right">৳{{ number_format((float) $inv->total_bdt, 2) }}</td>
+                            <td class="p-space-4 text-right">৳{{ number_format((float) $inv->paid_bdt, 2) }}</td>
+                            <td class="p-space-4">
+                                <x-mc.badge tone="{{ $inv->status === 'paid' ? 'lavender' : 'pink' }}">{{ ucfirst($inv->status) }}</x-mc.badge>
+                            </td>
+                            <td class="p-space-4">
+                                <a href="{{ route('receptionist.invoices.show', $inv) }}" class="text-xs font-semibold text-mc-link underline">Open desk</a>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </x-mc.card>
+@endif
 
 <x-mc.modal id="walkin-modal" title="Quick walk-in registration &amp; serial booking">
     <form method="POST" action="{{ route('receptionist.walkins.store') }}" class="space-y-space-6">

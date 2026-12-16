@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Ai\CopilotController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\RegisteredStaffController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Doctor\ConsultationController;
 use App\Http\Controllers\Doctor\ShiftController;
@@ -30,13 +31,18 @@ Route::middleware('guest')->group(function (): void {
 
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,1');
+
+    Route::get('/register/staff', [RegisteredStaffController::class, 'create'])->name('register.staff');
+    Route::post('/register/staff', [RegisteredStaffController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('register.staff.store');
 });
 
 Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
     ->middleware('auth')
     ->name('logout');
 
-Route::middleware(['auth', 'active.user'])->group(function (): void {
+Route::middleware(['auth', 'active.user', 'no.back.history'])->group(function (): void {
     Route::post('/ai/copilot/{interaction}/accept', [CopilotController::class, 'accept'])
         ->name('ai.copilot.accept');
 

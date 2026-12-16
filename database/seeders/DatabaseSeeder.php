@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Admission;
+use App\Models\AiInteraction;
 use App\Models\Appointment;
 use App\Models\Bed;
 use App\Models\Consultation;
@@ -14,8 +16,11 @@ use App\Models\Invoice;
 use App\Models\InvoiceItem;
 use App\Models\Patient;
 use App\Models\PatientVital;
+use App\Models\Payment;
+use App\Models\SystemSetting;
 use App\Models\User;
 use App\Models\Ward;
+use App\Models\WardStay;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,7 +28,7 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $admin = User::create([
+        $admin = User::forceCreate([
             'name' => 'Dr. Farhan Kabir (Admin)',
             'email' => 'admin@medicore.local',
             'password' => Hash::make('password'),
@@ -32,7 +37,7 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $receptionist = User::create([
+        $receptionist = User::forceCreate([
             'name' => 'Nadia Sultana',
             'email' => 'reception@medicore.local',
             'password' => Hash::make('password'),
@@ -45,7 +50,15 @@ class DatabaseSeeder extends Seeder
         $doctors = $this->seedDoctors($departments);
         $this->seedWardsAndBeds();
         $this->seedCurrencies();
+        $this->seedSystemSettings($admin);
         $this->seedPatientsAndSampleWorkflow($doctors, $receptionist);
+    }
+
+    private function seedSystemSettings(User $admin): void
+    {
+        SystemSetting::setValue('groq_model_primary', 'qwen/qwen3.8-27b', $admin->id);
+        SystemSetting::setValue('groq_model_fallback', 'openai/gpt-oss-20b', $admin->id);
+        SystemSetting::setValue('groq_enabled', '1', $admin->id);
     }
 
     /**
@@ -136,7 +149,7 @@ class DatabaseSeeder extends Seeder
 
         $seeded = [];
         foreach ($profiles as $profile) {
-            $user = User::create([
+            $user = User::forceCreate([
                 'name' => $profile['name'],
                 'email' => $profile['email'],
                 'password' => Hash::make('password'),
@@ -236,7 +249,7 @@ class DatabaseSeeder extends Seeder
      */
     private function seedPatientsAndSampleWorkflow(array $doctors, User $receptionist): void
     {
-        $patientUser = User::create([
+        $patientUser = User::forceCreate([
             'name' => 'Chloe Watson',
             'email' => 'patient@medicore.local',
             'password' => Hash::make('password'),
@@ -245,7 +258,7 @@ class DatabaseSeeder extends Seeder
             'email_verified_at' => now(),
         ]);
 
-        $registeredPatient = Patient::create([
+        $registeredPatient = Patient::forceCreate([
             'user_id' => $patientUser->id,
             'patient_code' => 'PAT-2026-00002',
             'full_name' => 'Chloe Watson',
@@ -259,7 +272,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // Unclaimed walk-in patient ready for /register claim-code evaluation
-        $walkInPatient = Patient::create([
+        $walkInPatient = Patient::forceCreate([
             'user_id' => null,
             'patient_code' => 'PAT-2026-00001',
             'claim_code_hash' => Hash::make('K9X2M4'),
@@ -275,7 +288,9 @@ class DatabaseSeeder extends Seeder
 
         $primaryDoctor = $doctors[1]; // Dr. Marcus Lee
         $today = now()->toDateString();
-        $shift = $primaryDoctor->shifts()->first();
+        $shift = $primaryDoctor->shifts()
+            ->where('day_of_week', now()->dayOfWeek)
+            ->first() ?? $primaryDoctor->shifts()->first();
 
         if (! $shift) {
             return;
@@ -382,6 +397,158 @@ class DatabaseSeeder extends Seeder
             'quantity' => 1.00,
             'unit_price_bdt' => 1500.00,
             'line_total_bdt' => 1500.00,
+        ]);
+
+        // Historical completed OPD visit + paid invoice + payment for registered patient (Chloe Watson)
+        $pastDate = now()->subDays(7)->toDateString();
+        $pastCounter = DoctorShiftCounter::create([
+            'doctor_id' => $primaryDoctor->id,
+            'doctor_shift_id' => $shift->id,
+            'shift_date' => $pastDate,
+            'patient_limit' => $shift->default_patient_limit,
+            'last_issued_serial' => 1,
+            'active_bookings_count' => 1,
+            'status' => 'closed',
+        ]);
+
+        $pastAppt = Appointment::create([
+            'patient_id' => $registeredPatient->id,
+            'doctor_id' => $primaryDoctor->id,
+            'doctor_shift_id' => $shift->id,
+            'shift_counter_id' => $pastCounter->id,
+            'appointment_date' => $pastDate,
+            'serial_number' => 1,
+            'queue_order' => 1,
+            'booking_source' => 'online',
+            'status' => 'completed',
+            'reason_for_visit' => 'Baseline ECG and blood pressure screening',
+            'checked_in_at' => now()->subDays(7),
+            'completed_at' => now()->subDays(7)->addHour(),
+        ]);
+
+        PatientVital::create([
+            'appointment_id' => $pastAppt->id,
+            'patient_id' => $registeredPatient->id,
+            'recorded_by' => $receptionist->id,
+            'bp_systolic' => 116,
+            'bp_diastolic' => 74,
+            'pulse_bpm' => 72,
+            'temperature_c' => 36.6,
+            'spo2_percent' => 99,
+            'weight_kg' => 60.00,
+            'triage_level' => 'normal',
+            'red_flags_json' => [],
+        ]);
+
+        Consultation::create([
+            'appointment_id' => $pastAppt->id,
+            'doctor_id' => $primaryDoctor->id,
+            'patient_id' => $registeredPatient->id,
+            'chief_complaint' => 'Routine annual cardiac wellness screening',
+            'history_of_illness' => 'No chest pain or exertional dyspnea reported.',
+            'examination_findings' => 'Normal sinus rhythm, 72 bpm, clear lungs.',
+            'diagnosis' => 'Normal cardiovascular exam',
+            'clinical_advice' => 'Continue regular aerobic exercise and annual checkup.',
+            'follow_up_date' => now()->addDays(30)->toDateString(),
+            'ai_draft_used' => true,
+        ]);
+
+        $paidInvoice = Invoice::create([
+            'invoice_number' => 'INV-2026-00002',
+            'patient_id' => $registeredPatient->id,
+            'appointment_id' => $pastAppt->id,
+            'created_by' => $receptionist->id,
+            'subtotal_bdt' => 1500.00,
+            'discount_bdt' => 0.00,
+            'total_bdt' => 1500.00,
+            'paid_bdt' => 1500.00,
+            'display_currency_code' => 'BDT',
+            'exchange_rate_snapshot' => 1.000000,
+            'status' => 'paid',
+        ]);
+
+        InvoiceItem::create([
+            'invoice_id' => $paidInvoice->id,
+            'item_type' => 'consultation',
+            'description' => 'Cardiology Annual Screening — Dr. Marcus Lee',
+            'quantity' => 1.00,
+            'unit_price_bdt' => 1500.00,
+            'line_total_bdt' => 1500.00,
+        ]);
+
+        Payment::create([
+            'invoice_id' => $paidInvoice->id,
+            'received_by' => $receptionist->id,
+            'amount_bdt' => 1500.00,
+            'paid_currency_code' => 'BDT',
+            'paid_amount_foreign' => 1500.00,
+            'payment_method' => 'card',
+            'reference_no' => 'PAY-SEED-2026-0001',
+            'paid_at' => now()->subDays(7)->addHours(2),
+        ]);
+
+        // Active IPD Inpatient Admission + Mid-Stay Transfer WardStays
+        $inpatient = Patient::forceCreate([
+            'user_id' => null,
+            'patient_code' => 'PAT-2026-00003',
+            'claim_code_hash' => Hash::make('M7P4Q9'),
+            'full_name' => 'Carla Mendes',
+            'phone' => '01711220033',
+            'date_of_birth' => '1988-11-04',
+            'gender' => 'female',
+            'blood_group' => 'A+',
+            'address' => 'Gulshan-1, Dhaka',
+        ]);
+
+        $generalBed = Bed::where('bed_number', 'GW-101')->firstOrFail();
+        $semiPrivateBed = Bed::where('bed_number', 'SP-201')->firstOrFail();
+
+        $admission = Admission::create([
+            'admission_code' => 'ADM-2026-00001',
+            'patient_id' => $inpatient->id,
+            'admitting_doctor_id' => $primaryDoctor->id,
+            'current_bed_id' => $semiPrivateBed->id,
+            'admitted_at' => now()->subDays(2),
+            'status' => 'admitted',
+            'admission_reason' => 'Telemetry cardiac observation and step-down monitoring',
+        ]);
+
+        WardStay::create([
+            'admission_id' => $admission->id,
+            'ward_id' => $generalBed->ward_id,
+            'bed_id' => $generalBed->id,
+            'started_at' => now()->subDays(2),
+            'ended_at' => now()->subDay(),
+            'daily_rate_bdt_snapshot' => $generalBed->ward->daily_rate_bdt,
+            'billed_days' => 1,
+        ]);
+
+        WardStay::create([
+            'admission_id' => $admission->id,
+            'ward_id' => $semiPrivateBed->ward_id,
+            'bed_id' => $semiPrivateBed->id,
+            'started_at' => now()->subDay(),
+            'ended_at' => null,
+            'daily_rate_bdt_snapshot' => $semiPrivateBed->ward->daily_rate_bdt,
+            'billed_days' => 0,
+        ]);
+
+        $semiPrivateBed->update([
+            'status' => 'occupied',
+            'current_admission_id' => $admission->id,
+        ]);
+
+        // Sample AI Copilot telemetry log
+        AiInteraction::create([
+            'user_id' => $primaryDoctor->user_id,
+            'role_context' => 'doctor',
+            'feature_type' => 'soap',
+            'model_used' => 'llama-3.3-70b-versatile',
+            'latency_ms' => 340,
+            'prompt_tokens' => 180,
+            'completion_tokens' => 95,
+            'accepted_by_user' => true,
+            'was_fallback' => false,
         ]);
     }
 }

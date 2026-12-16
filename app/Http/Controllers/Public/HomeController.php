@@ -15,6 +15,7 @@ class HomeController extends Controller
     {
         $departments = Department::query()
             ->where('is_active', true)
+            ->withCount(['doctors' => static fn ($q) => $q->where('is_available', true)])
             ->orderBy('id')
             ->get();
 
