@@ -59,7 +59,13 @@ php artisan test
 This repository includes `Dockerfile`, `docker/nginx.conf`, `docker/entrypoint.sh`, and `render.yaml` for Docker web service deployment on Render:
 - Multi-stage build (`node:20-alpine` assets + `php:8.4-fpm-alpine` + Nginx + Supervisor + OPcache).
 - Automatic `config:cache`, `route:cache`, `view:cache`, `php artisan migrate --force`, and first-boot seeding when `users` is empty.
-- Configure `APP_KEY`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and optional `GROQ_API_KEY` (or manage the Groq key in `/admin/dashboard`) via Render environment variables.
+- Configure `APP_KEY`, `APP_URL`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and optional `GROQ_API_KEY` (or manage the Groq key in `/admin/dashboard`) via Render environment variables.
+
+## Vercel Serverless PHP Deployment
+
+This repository also includes `vercel.json`, `api/index.php`, and `.vercelignore` for Vercel (`vercel-php@0.8.0` on PHP 8.4):
+- Builds Vite CSS/JS into `public/build`, serves static assets via Vercel CDN (`outputDirectory: "public"`), and routes Laravel requests through `api/index.php` with writable `/tmp` cache paths.
+- Configure `APP_KEY`, `APP_URL`, and external SSL-enabled MySQL credentials (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`) plus optional `GROQ_API_KEY` in Vercel Project Settings -> Environment Variables, and run `php artisan migrate --seed` against your cloud MySQL instance.
 
 ## License
 

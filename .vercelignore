@@ -1,0 +1,12 @@
+/vendor
+/node_modules
+/public/build
+/tests
+/docs/References/*.mp4
+.env
+.env.backup
+.env.production
+.git
+storage/*.key
+storage/certs
+storage/logs/*
