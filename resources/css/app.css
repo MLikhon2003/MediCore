@@ -1,0 +1,236 @@
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";
+
+:root {
+    --mc-bg: #EFF0FE;
+    --mc-white: #FFFFFF;
+    --mc-surface-indigo: #E2E4FD;
+    --mc-surface-lavender: #CBCDFA;
+    --mc-surface-pink: #E4C9D6;
+    --mc-primary: #9089F0;
+    --mc-ink: #1A1A1A;
+    --mc-link: #0000EE;
+    --mc-light: #EDF0F3;
+
+    --duration-fast: 150ms;
+    --duration-base: 300ms;
+    --duration-slow: 500ms;
+    --ease-standard: cubic-bezier(0.25, 0.1, 0.25, 1);
+
+    --shadow-sm: 2px 2px 0px 0px rgb(26, 26, 26);
+    --shadow-md: 0px 0px 0px 1px inset rgb(0, 0, 0);
+    --shadow-lg: 0px 0.602187px 1.56569px -1.5px rgba(0, 0, 0, 0.17),
+        0px 2.28853px 5.95019px -3px rgba(0, 0, 0, 0.14),
+        0px 10px 26px -4.5px rgba(0, 0, 0, 0.02);
+}
+
+@layer base {
+    html {
+        background-color: var(--mc-bg);
+        color: var(--mc-ink);
+        font-family: Switzer, Manrope, Inter, sans-serif;
+        scroll-behavior: smooth;
+    }
+
+    body {
+        background-color: var(--mc-bg);
+        color: var(--mc-ink);
+        font-size: 16px;
+        line-height: 22.4px;
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: Fraunces, "Times New Roman", serif;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--mc-link);
+        outline-offset: 2px;
+    }
+}
+
+.hero-display {
+    font-family: Fraunces, "Times New Roman", serif;
+    font-size: clamp(42px, 6.5vw, 88px);
+    line-height: 1.02;
+    font-weight: 600;
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slide-up {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes scale-in {
+    from { opacity: 0; transform: scale(0.96); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes pop {
+    0% { transform: scale(0.9); }
+    60% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+}
+
+.mo-animate,
+[class^="mo-"],
+[class*=" mo-"] {
+    animation-duration: var(--duration-base, 300ms);
+    animation-timing-function: var(--ease-standard);
+    animation-fill-mode: both;
+}
+
+.mo-fade-in { animation-name: fade-in; }
+.mo-slide-up { animation-name: slide-up; }
+.mo-scale-in { animation-name: scale-in; }
+.mo-pop { animation-name: pop; animation-timing-function: var(--ease-standard); }
+
+/* Morphing floating pill navbar (Framer scroll choreography) */
+.mc-nav-pill {
+    width: 100%;
+    max-width: 1280px;
+    margin-left: auto;
+    margin-right: auto;
+    border: 1px solid rgba(26, 26, 26, 0.08);
+    transition: max-width var(--duration-base) var(--ease-standard),
+        padding var(--duration-base) var(--ease-standard),
+        background-color var(--duration-base) var(--ease-standard),
+        box-shadow var(--duration-base) var(--ease-standard),
+        transform var(--duration-base) var(--ease-standard);
+}
+
+.mc-nav-pill.mc-nav-scrolled {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94vw, 880px);
+    max-width: 880px;
+    z-index: 40;
+    background-color: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Silk & frosted Framer landing surfaces */
+.mc-silk-frame {
+    border-radius: 20px;
+    border: 1px solid rgba(26, 26, 26, 0.06);
+    box-shadow: var(--shadow-lg);
+}
+
+.mc-glass-card {
+    background-color: rgba(255, 255, 255, 0.72);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: var(--shadow-lg);
+}
+
+.mc-soft-card {
+    border: 1px solid rgba(26, 26, 26, 0.07);
+    box-shadow: var(--shadow-lg);
+}
+
+/* Spinning starburst eyebrow icon */
+@keyframes mc-spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+.mc-starburst {
+    display: inline-flex;
+    animation: mc-spin-slow 14s linear infinite;
+}
+
+/* Smooth height FAQ accordion */
+.mc-faq-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows var(--duration-base) var(--ease-standard),
+        opacity var(--duration-base) var(--ease-standard);
+}
+
+.mc-faq-open .mc-faq-grid {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.mc-faq-inner {
+    overflow: hidden;
+}
+
+/* Progressive scroll-reveal initial state */
+html.mc-motion-ready [data-mc-reveal]:not(.is-revealed),
+html.mc-motion-ready [data-mc-stagger] > *:not(.is-revealed) {
+    opacity: 0;
+}
+
+[data-mc-parallax] {
+    will-change: transform;
+}
+
+.mc-card-lift {
+    transition: transform var(--duration-base) var(--ease-standard),
+        box-shadow var(--duration-base) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard);
+}
+
+.mc-card-lift:hover {
+    transform: translateY(-4px);
+}
+
+.mc-card-lift:hover .mc-img-zoom {
+    transform: scale(1.04);
+}
+
+.mc-img-zoom {
+    transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+/* Accreditations horizontal marquee */
+@keyframes mc-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+}
+
+.mc-marquee-viewport {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000000 8%, #000000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000000 8%, #000000 92%, transparent);
+}
+
+.mc-marquee-track {
+    display: flex;
+    width: max-content;
+    gap: 16px;
+    animation: mc-marquee 26s linear infinite;
+}
+
+.mc-marquee-viewport:hover .mc-marquee-track {
+    animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    html.mc-motion-ready [data-mc-reveal]:not(.is-revealed),
+    html.mc-motion-ready [data-mc-stagger] > *:not(.is-revealed) {
+        opacity: 1 !important;
+    }
+}

@@ -1,0 +1,184 @@
+﻿[
+    {
+        "filename":  "about-surgery.webp",
+        "local_path":  "/images/medicore/about-surgery.webp",
+        "expected_size":  50942,
+        "actual_size":  50942,
+        "ok":  true
+    },
+    {
+        "filename":  "about-team.webp",
+        "local_path":  "/images/medicore/about-team.webp",
+        "expected_size":  60952,
+        "actual_size":  60952,
+        "ok":  true
+    },
+    {
+        "filename":  "consultation.webp",
+        "local_path":  "/images/medicore/consultation.webp",
+        "expected_size":  50428,
+        "actual_size":  50428,
+        "ok":  true
+    },
+    {
+        "filename":  "doctor-character.webp",
+        "local_path":  "/images/medicore/doctor-character.webp",
+        "expected_size":  61552,
+        "actual_size":  61552,
+        "ok":  true
+    },
+    {
+        "filename":  "dr-aisha-rahman.webp",
+        "local_path":  "/images/medicore/dr-aisha-rahman.webp",
+        "expected_size":  38212,
+        "actual_size":  38212,
+        "ok":  true
+    },
+    {
+        "filename":  "dr-emily-rhodes.webp",
+        "local_path":  "/images/medicore/dr-emily-rhodes.webp",
+        "expected_size":  43370,
+        "actual_size":  43370,
+        "ok":  true
+    },
+    {
+        "filename":  "dr-marcus-lee.webp",
+        "local_path":  "/images/medicore/dr-marcus-lee.webp",
+        "expected_size":  31362,
+        "actual_size":  31362,
+        "ok":  true
+    },
+    {
+        "filename":  "dr-sarah-ahmed.webp",
+        "local_path":  "/images/medicore/dr-sarah-ahmed.webp",
+        "expected_size":  23250,
+        "actual_size":  23250,
+        "ok":  true
+    },
+    {
+        "filename":  "dr-sarah-mitchell.webp",
+        "local_path":  "/images/medicore/dr-sarah-mitchell.webp",
+        "expected_size":  43234,
+        "actual_size":  43234,
+        "ok":  true
+    },
+    {
+        "filename":  "hospital-building.webp",
+        "local_path":  "/images/medicore/hospital-building.webp",
+        "expected_size":  38876,
+        "actual_size":  38876,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-brain.webp",
+        "local_path":  "/images/medicore/organ-brain.webp",
+        "expected_size":  51668,
+        "actual_size":  51668,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-emergency.webp",
+        "local_path":  "/images/medicore/organ-emergency.webp",
+        "expected_size":  37976,
+        "actual_size":  37976,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-heart.webp",
+        "local_path":  "/images/medicore/organ-heart.webp",
+        "expected_size":  66948,
+        "actual_size":  66948,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-joint.webp",
+        "local_path":  "/images/medicore/organ-joint.webp",
+        "expected_size":  40420,
+        "actual_size":  40420,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-pediatric.webp",
+        "local_path":  "/images/medicore/organ-pediatric.webp",
+        "expected_size":  51144,
+        "actual_size":  51144,
+        "ok":  true
+    },
+    {
+        "filename":  "organ-skin.webp",
+        "local_path":  "/images/medicore/organ-skin.webp",
+        "expected_size":  110970,
+        "actual_size":  110970,
+        "ok":  true
+    },
+    {
+        "filename":  "patient-1.webp",
+        "local_path":  "/images/medicore/patient-1.webp",
+        "expected_size":  3350,
+        "actual_size":  3350,
+        "ok":  true
+    },
+    {
+        "filename":  "patient-2.webp",
+        "local_path":  "/images/medicore/patient-2.webp",
+        "expected_size":  4572,
+        "actual_size":  4572,
+        "ok":  true
+    },
+    {
+        "filename":  "patient-3.webp",
+        "local_path":  "/images/medicore/patient-3.webp",
+        "expected_size":  5062,
+        "actual_size":  5062,
+        "ok":  true
+    },
+    {
+        "filename":  "silk.webp",
+        "local_path":  "/images/medicore/silk.webp",
+        "expected_size":  30072,
+        "actual_size":  30072,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-cardiology.webp",
+        "local_path":  "/images/medicore/svc-cardiology.webp",
+        "expected_size":  38096,
+        "actual_size":  38096,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-dental.webp",
+        "local_path":  "/images/medicore/svc-dental.webp",
+        "expected_size":  32718,
+        "actual_size":  32718,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-gynecology.webp",
+        "local_path":  "/images/medicore/svc-gynecology.webp",
+        "expected_size":  38116,
+        "actual_size":  38116,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-lab.webp",
+        "local_path":  "/images/medicore/svc-lab.webp",
+        "expected_size":  40882,
+        "actual_size":  40882,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-neurology.webp",
+        "local_path":  "/images/medicore/svc-neurology.webp",
+        "expected_size":  56770,
+        "actual_size":  56770,
+        "ok":  true
+    },
+    {
+        "filename":  "svc-orthopedics.webp",
+        "local_path":  "/images/medicore/svc-orthopedics.webp",
+        "expected_size":  47046,
+        "actual_size":  47046,
+        "ok":  true
+    }
+]

@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "Edit|Write", "command": "bash .agent/hooks/pre_protect_paths.sh \"$FILE_PATH\"" }
+    ],
+    "PostToolUse": [
+      { "matcher": "Edit|Write", "command": "bash .agent/hooks/post_lint_check.sh \"$FILE_PATH\"" }
+    ],
+    "Stop": [
+      { "command": "bash .agent/hooks/stop_test_gate.sh" }
+    ],
+    "Notification": [
+      { "command": "bash .agent/hooks/notify_attention.sh \"$NOTIFICATION_MESSAGE\"" }
+    ]
+  }
+}
