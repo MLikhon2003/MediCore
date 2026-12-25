@@ -171,10 +171,6 @@ class DatabaseSeeder extends Seeder
             ]);
 
             foreach (range(0, 6) as $dayOfWeek) {
-                if ($dayOfWeek === 5) {
-                    continue;
-                }
-
                 DoctorShift::create([
                     'doctor_id' => $doctor->id,
                     'day_of_week' => $dayOfWeek,
@@ -184,6 +180,10 @@ class DatabaseSeeder extends Seeder
                     'default_patient_limit' => 25,
                     'is_active' => true,
                 ]);
+
+                if ($dayOfWeek === 5) {
+                    continue;
+                }
 
                 DoctorShift::create([
                     'doctor_id' => $doctor->id,
