@@ -113,6 +113,7 @@
                         <div class="pointer-events-none absolute inset-4 rounded-7 border border-mc-white/40"></div>
                         <div class="pointer-events-none absolute inset-8 rounded-6 border border-mc-white/30"></div>
                         <img src="{{ asset($heroDoctorImg) }}" alt="{{ $heroDoctorName }} — {{ $heroDoctorRole }}"
+                            fetchpriority="high" decoding="async"
                             class="mc-img-zoom relative z-10 w-full h-full object-cover min-h-[360px]">
                         <div class="absolute inset-x-0 bottom-0 z-20 h-32 bg-gradient-to-t from-mc-ink/80 via-mc-ink/35 to-transparent flex items-end p-space-7">
                             <div class="flex items-center gap-space-5 text-mc-white">
@@ -167,10 +168,12 @@
             <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-space-8">
                 <div data-mc-parallax="-16" data-mc-reveal="scaleIn" class="mc-soft-card overflow-hidden rounded-7">
                     <img src="{{ asset('images/medicore/about-team.webp') }}" alt="MediCore clinical team in teal scrubs"
+                        loading="lazy" decoding="async"
                         class="mc-img-zoom w-full h-80 object-cover">
                 </div>
                 <div data-mc-parallax="-32" data-mc-reveal="scaleIn" data-mc-delay="120" class="mc-soft-card overflow-hidden rounded-7 sm:mt-space-11">
                     <img src="{{ asset('images/medicore/about-surgery.webp') }}" alt="MediCore modern surgical suite"
+                        loading="lazy" decoding="async"
                         class="mc-img-zoom w-full h-80 object-cover">
                 </div>
             </div>
@@ -280,6 +283,7 @@
                     <div data-mc-reveal="scaleIn" class="lg:col-span-4 rounded-7 mc-soft-card bg-mc-surface-indigo p-space-8 text-center">
                         <div class="overflow-hidden rounded-6 bg-mc-white/60 p-space-6">
                             <img id="dept-showcase-image" src="{{ asset('images/medicore/'.ltrim((string) $firstDeptImg, '/')) }}" alt="{{ $firstDept?->name ?? 'Department' }} 3D anatomical illustration"
+                                loading="lazy" decoding="async"
                                 class="w-60 h-60 mx-auto object-contain">
                         </div>
                         <h3 id="dept-showcase-title" class="mt-space-6 font-display text-lg font-semibold">{{ $firstDept?->name }}</h3>
@@ -339,10 +343,10 @@
             @forelse ($topThreeDoctors as $featured)
                 @php $featuredImg = ltrim((string) ($featured->avatar_path ?: 'images/medicore/dr-marcus-lee.webp'), '/'); @endphp
                 <a href="{{ route('doctors.index', ['department_id' => $featured->department_id, 'currency' => $currencyCode]) }}" class="mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden h-80 block">
-                    <img src="{{ asset($featuredImg) }}" alt="{{ $featured->user?->name }}" class="mc-img-zoom w-full h-full object-cover">
+                    <img src="{{ asset($featuredImg) }}" alt="{{ $featured->user?->name }}" loading="lazy" decoding="async" class="mc-img-zoom w-full h-full object-cover">
                     <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mc-ink/70 via-mc-ink/20 to-transparent"></div>
                     <div class="absolute inset-x-space-5 bottom-space-5 rounded-xl bg-mc-white/95 backdrop-blur-sm px-space-5 py-space-4 shadow-lg flex items-center gap-space-4">
-                        <img src="{{ asset($featuredImg) }}" alt="" class="w-10 h-10 rounded-md object-cover">
+                        <img src="{{ asset($featuredImg) }}" alt="" loading="lazy" decoding="async" class="w-10 h-10 rounded-md object-cover">
                         <div>
                             <p class="font-display text-base font-semibold leading-tight">{{ $featured->user?->name }}</p>
                             <p class="text-xs text-mc-ink/75">{{ $featured->department?->name ?? $featured->specialization }}</p>
@@ -376,11 +380,11 @@
             @if ($spotlightDoctor)
                 @php $spotlightImg = ltrim((string) ($spotlightDoctor->avatar_path ?: 'images/medicore/dr-sarah-ahmed.webp'), '/'); @endphp
                 <div class="lg:col-span-7 mc-card-lift mc-soft-card relative rounded-7 bg-mc-bg overflow-hidden min-h-[280px]">
-                    <img src="{{ asset($spotlightImg) }}" alt="{{ $spotlightDoctor->user?->name }} — {{ $spotlightDoctor->specialization }}" class="mc-img-zoom w-full h-80 object-cover">
+                    <img src="{{ asset($spotlightImg) }}" alt="{{ $spotlightDoctor->user?->name }} — {{ $spotlightDoctor->specialization }}" loading="lazy" decoding="async" class="mc-img-zoom w-full h-80 object-cover">
                     <div class="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-mc-ink/70 via-mc-ink/20 to-transparent"></div>
                     <div class="absolute inset-x-space-6 bottom-space-6 rounded-xl bg-mc-white/95 backdrop-blur-sm px-space-6 py-space-4 shadow-lg flex items-center justify-between gap-space-4">
                         <div class="flex items-center gap-space-4">
-                            <img src="{{ asset($spotlightImg) }}" alt="" class="w-10 h-10 rounded-md object-cover">
+                            <img src="{{ asset($spotlightImg) }}" alt="" loading="lazy" decoding="async" class="w-10 h-10 rounded-md object-cover">
                             <div>
                                 <p class="font-display text-base font-semibold leading-tight">{{ $spotlightDoctor->user?->name }}</p>
                                 <p class="text-xs text-mc-ink/75">{{ $spotlightDoctor->specialization }}</p>
@@ -415,7 +419,7 @@
                 ] as $svc)
                     <article class="mc-card-lift mc-soft-card rounded-7 bg-mc-surface-indigo overflow-hidden">
                         <div class="relative overflow-hidden">
-                            <img src="{{ asset('images/medicore/'.$svc['img']) }}" alt="{{ $svc['title'] }} service" class="mc-img-zoom w-full h-52 object-cover">
+                            <img src="{{ asset('images/medicore/'.$svc['img']) }}" alt="{{ $svc['title'] }} service" loading="lazy" decoding="async" class="mc-img-zoom w-full h-52 object-cover">
                             <span class="absolute bottom-space-4 left-1/2 -translate-x-1/2 rounded-full bg-mc-white/90 backdrop-blur-sm px-space-6 py-space-1 text-xs font-semibold text-mc-ink shadow-lg">
                                 {{ $svc['tag'] }}
                             </span>
@@ -453,7 +457,7 @@
                         <p class="mt-space-5 text-base text-mc-ink/85">"{{ $testimonial['quote'] }}"</p>
                     </div>
                     <div class="mt-space-8 flex items-center gap-space-5">
-                        <img src="{{ asset('images/medicore/'.$testimonial['img']) }}" alt="{{ $testimonial['name'] }}" class="w-11 h-11 rounded-full object-cover">
+                        <img src="{{ asset('images/medicore/'.$testimonial['img']) }}" alt="{{ $testimonial['name'] }}" loading="lazy" decoding="async" class="w-11 h-11 rounded-full object-cover">
                         <span class="font-display text-base font-semibold">{{ $testimonial['name'] }}</span>
                     </div>
                 </div>
@@ -471,6 +475,7 @@
             <div class="lg:col-span-5 overflow-hidden">
                 <img src="{{ asset('images/medicore/consultation.webp') }}" alt="MediCore clinical consultation"
                     data-mc-parallax="-20"
+                    loading="lazy" decoding="async"
                     class="w-full h-full min-h-[260px] object-cover">
             </div>
         </div>

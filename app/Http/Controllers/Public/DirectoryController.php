@@ -112,12 +112,14 @@ class DirectoryController extends Controller
         $rate = (float) ($currency?->rate_from_bdt ?? 1.0);
         $symbol = $currency?->symbol ?? '৳';
         $code = $currency?->code ?? 'BDT';
-        $targetDayOfWeek = Carbon::parse($targetDate)->dayOfWeek;
+        $parsedTargetDate = Carbon::parse($targetDate);
+        $targetDayOfWeek = $parsedTargetDate->dayOfWeek;
 
-        return $query->orderBy('id')->get()->map(function (Doctor $doctor) use ($rate, $symbol, $code, $targetDate, $targetDayOfWeek, $day): array {
-            $feeBdt = (float) $doctor->consultation_fee_bdt;
-            $feeConverted = round($feeBdt * $rate, 2);
+        $doctorsCollection = $query->orderBy('id')->get();
+        $batchInputs = [];
+        $doctorMatchedShifts = [];
 
+        foreach ($doctorsCollection as $doctor) {
             $matchingShifts = $doctor->shifts->filter(function (DoctorShift $shift) use ($day, $targetDayOfWeek): bool {
                 if ($day !== null && $day !== '') {
                     return (int) $shift->day_of_week === (int) $day;
@@ -130,12 +132,29 @@ class DirectoryController extends Controller
                 $matchingShifts = $doctor->shifts->take(2);
             }
 
-            $shifts = $matchingShifts->values()->map(function (DoctorShift $shift) use ($targetDate): array {
-                $shiftDate = Carbon::parse($targetDate)->dayOfWeek === (int) $shift->day_of_week
+            $pairs = [];
+            foreach ($matchingShifts->values() as $shift) {
+                $shiftDate = $parsedTargetDate->dayOfWeek === (int) $shift->day_of_week
                     ? $targetDate
                     : Carbon::now()->next((int) $shift->day_of_week)->toDateString();
 
-                $availability = $this->serialBookingService->getAvailability($shift, $shiftDate);
+                $pairs[] = ['shift' => $shift, 'date' => $shiftDate];
+                $batchInputs["{$shift->id}|{$shiftDate}"] = ['shift' => $shift, 'date' => $shiftDate];
+            }
+
+            $doctorMatchedShifts[$doctor->id] = $pairs;
+        }
+
+        $availabilityMap = $this->serialBookingService->getAvailabilityBatch(array_values($batchInputs));
+
+        return $doctorsCollection->map(function (Doctor $doctor) use ($rate, $symbol, $code, $doctorMatchedShifts, $availabilityMap): array {
+            $feeBdt = (float) $doctor->consultation_fee_bdt;
+            $feeConverted = round($feeBdt * $rate, 2);
+
+            $shifts = array_map(static function (array $pair) use ($availabilityMap): array {
+                $shift = $pair['shift'];
+                $shiftDate = $pair['date'];
+                $availability = $availabilityMap["{$shift->id}|{$shiftDate}"];
 
                 return [
                     'id' => $shift->id,
@@ -150,7 +169,7 @@ class DirectoryController extends Controller
                     'next_serial' => $availability['next_serial'],
                     'status' => $availability['status'],
                 ];
-            })->all();
+            }, $doctorMatchedShifts[$doctor->id] ?? []);
 
             return [
                 'id' => $doctor->id,

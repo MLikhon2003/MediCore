@@ -152,6 +152,58 @@ class SerialBookingService
             ->whereDate('shift_date', $normalizedDate)
             ->first();
 
+        return $this->formatAvailability($shift, $normalizedDate, $counter);
+    }
+
+    /**
+     * Batch-resolve shift availability across multiple (shift, date) pairs in a single query.
+     *
+     * @param  array<int, array{shift: DoctorShift, date: string}>  $items
+     * @return array<string, array<string, mixed>>
+     */
+    public function getAvailabilityBatch(array $items): array
+    {
+        if ($items === []) {
+            return [];
+        }
+
+        $shiftIds = [];
+        $dates = [];
+
+        foreach ($items as $item) {
+            $shiftIds[$item['shift']->id] = (int) $item['shift']->id;
+            $normalizedDate = Carbon::parse($item['date'])->toDateString();
+            $dates[$normalizedDate] = $normalizedDate;
+        }
+
+        $counters = DoctorShiftCounter::query()
+            ->whereIn('doctor_shift_id', array_values($shiftIds))
+            ->whereIn(DB::raw('DATE(shift_date)'), array_values($dates))
+            ->get()
+            ->keyBy(static function (DoctorShiftCounter $counter): string {
+                $dateStr = $counter->shift_date instanceof Carbon
+                    ? $counter->shift_date->toDateString()
+                    : Carbon::parse((string) $counter->shift_date)->toDateString();
+
+                return "{$counter->doctor_shift_id}|{$dateStr}";
+            });
+
+        $results = [];
+        foreach ($items as $item) {
+            $shift = $item['shift'];
+            $normalizedDate = Carbon::parse($item['date'])->toDateString();
+            $key = "{$shift->id}|{$normalizedDate}";
+            $results[$key] = $this->formatAvailability($shift, $normalizedDate, $counters->get($key));
+        }
+
+        return $results;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formatAvailability(DoctorShift $shift, string $normalizedDate, ?DoctorShiftCounter $counter): array
+    {
         $limit = $counter?->patient_limit ?? $shift->default_patient_limit;
         $booked = $counter?->active_bookings_count ?? 0;
         $lastSerial = $counter?->last_issued_serial ?? 0;

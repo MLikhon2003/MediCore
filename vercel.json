@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "framework": null,
+  "regions": ["sin1"],
   "buildCommand": "npm run build",
   "outputDirectory": "public",
   "functions": {
@@ -12,14 +13,23 @@
   "routes": [
     {
       "src": "/build/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
       "dest": "/build/$1"
     },
     {
       "src": "/images/(.*)",
+      "headers": {
+        "Cache-Control": "public, max-age=604800, stale-while-revalidate=86400"
+      },
       "dest": "/images/$1"
     },
     {
       "src": "/favicon.ico",
+      "headers": {
+        "Cache-Control": "public, max-age=604800"
+      },
       "dest": "/favicon.ico"
     },
     {

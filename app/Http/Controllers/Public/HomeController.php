@@ -20,7 +20,7 @@ class HomeController extends Controller
             ->get();
 
         $doctors = Doctor::query()
-            ->with(['user', 'department'])
+            ->with(['user:id,name', 'department:id,name,slug'])
             ->where('is_available', true)
             ->orderBy('id')
             ->get();

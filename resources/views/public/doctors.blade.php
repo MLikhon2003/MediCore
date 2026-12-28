@@ -68,7 +68,7 @@
                 <article class="rounded-7 border border-mc-ink bg-mc-white shadow-sm p-space-10 flex flex-col justify-between gap-space-8">
                     <div class="flex items-start gap-space-7">
                         <img src="{{ asset(ltrim((string) ($doc['avatar_path'] ?: '/images/medicore/dr-marcus-lee.webp'), '/')) }}"
-                            alt="{{ $doc['name'] }}" class="w-20 h-20 rounded-7 border border-mc-ink object-cover shrink-0">
+                            alt="{{ $doc['name'] }}" loading="lazy" decoding="async" class="w-20 h-20 rounded-7 border border-mc-ink object-cover shrink-0">
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center justify-between gap-space-4">
                                 <h2 class="font-display text-lg font-semibold">{{ $doc['name'] }}</h2>
