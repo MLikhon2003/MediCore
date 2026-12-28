@@ -142,28 +142,29 @@
 
         <x-mc.card>
             <div class="flex flex-wrap items-center justify-between gap-space-3 mb-space-4">
-                <h2 class="font-display text-lg font-semibold">Staff accounts</h2>
-                <span data-admin-count="staff" class="text-xs font-medium text-mc-ink/70">Showing {{ $staffUsers->count() }} of {{ $staffUsers->count() }}</span>
+                <h2 class="font-display text-lg font-semibold">User accounts</h2>
+                <span data-admin-count="staff" class="text-xs font-medium text-mc-ink/70">Showing {{ $allUsers->count() }} of {{ $allUsers->count() }}</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-space-3 mb-space-5">
-                <input type="search" data-admin-filter="staff-search" aria-label="Search staff accounts" placeholder="Search name or email..."
+                <input type="search" data-admin-filter="staff-search" aria-label="Search user accounts" placeholder="Search name, email, or patient code..."
                     class="sm:col-span-2 rounded-lg border border-mc-ink bg-mc-white px-space-5 py-space-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">
-                <select data-admin-filter="staff-role" aria-label="Filter staff by role"
+                <select data-admin-filter="staff-role" aria-label="Filter users by role"
                     class="rounded-lg border border-mc-ink bg-mc-white px-space-4 py-space-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">
                     <option value="">All roles</option>
                     <option value="admin">Admin</option>
                     <option value="doctor">Doctor</option>
                     <option value="receptionist">Receptionist</option>
+                    <option value="patient">Patient</option>
                 </select>
                 <div class="grid grid-cols-2 gap-space-3">
-                    <select data-admin-filter="staff-status" aria-label="Filter staff by status"
+                    <select data-admin-filter="staff-status" aria-label="Filter users by status"
                         class="rounded-lg border border-mc-ink bg-mc-white px-space-4 py-space-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">
                         <option value="">All</option>
                         <option value="active">Active</option>
                         <option value="inactive">Inactive</option>
                     </select>
-                    <select data-admin-filter="staff-sort" aria-label="Sort staff accounts"
+                    <select data-admin-filter="staff-sort" aria-label="Sort user accounts"
                         class="rounded-lg border border-mc-ink bg-mc-white px-space-4 py-space-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">
                         <option value="default">Default order</option>
                         <option value="name-asc">Name A–Z</option>
@@ -174,31 +175,58 @@
             </div>
 
             <div data-admin-list="staff" class="space-y-space-3 text-sm max-h-[340px] overflow-y-auto pr-space-2">
-                @forelse ($staffUsers as $staff)
+                @forelse ($allUsers as $account)
+                    @php
+                        $patientCode = $account->patient?->patient_code;
+                        $isSelf = $account->id === auth()->id();
+                    @endphp
                     <div data-admin-item="staff"
-                        data-search="{{ strtolower($staff->name.' '.$staff->email) }}"
-                        data-name="{{ strtolower($staff->name) }}"
-                        data-role="{{ strtolower($staff->role) }}"
-                        data-status="{{ $staff->is_active ? 'active' : 'inactive' }}"
-                        class="flex items-center justify-between gap-space-4 rounded-md border border-mc-ink/30 bg-mc-bg px-space-5 py-space-3">
-                        <div>
-                            <p class="font-medium">{{ $staff->name }}</p>
-                            <p class="text-xs text-mc-ink/70">{{ $staff->email }} &bull; {{ ucfirst($staff->role) }}</p>
+                        data-search="{{ strtolower($account->name.' '.$account->email.' '.($patientCode ?? '')) }}"
+                        data-name="{{ strtolower($account->name) }}"
+                        data-role="{{ strtolower($account->role) }}"
+                        data-status="{{ $account->is_active ? 'active' : 'inactive' }}"
+                        class="flex flex-wrap items-center justify-between gap-space-4 rounded-md border border-mc-ink/30 bg-mc-bg px-space-5 py-space-3">
+                        <div class="min-w-0">
+                            <p class="font-medium truncate">
+                                {{ $account->name }}
+                                @if ($isSelf)
+                                    <span class="ml-space-2 rounded-full border border-mc-ink/40 bg-mc-surface-indigo px-space-3 py-space-1 text-xs font-medium">You</span>
+                                @endif
+                            </p>
+                            <p class="text-xs text-mc-ink/70 truncate">
+                                {{ $account->email }} &bull; {{ ucfirst($account->role) }}{{ $patientCode ? ' • '.$patientCode : '' }}
+                            </p>
                         </div>
-                        <form method="POST" action="{{ route('admin.users.toggle-active', $staff) }}">
-                            @csrf
-                            <button type="submit" class="rounded-full border border-mc-ink px-space-5 py-space-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link {{ $staff->is_active ? 'bg-mc-surface-lavender' : 'bg-mc-surface-pink' }}">
-                                {{ $staff->is_active ? 'Active (Deactivate)' : 'Inactive (Activate)' }}
-                            </button>
-                        </form>
+                        @if ($isSelf)
+                            <span class="rounded-full border border-mc-ink/40 bg-mc-surface-indigo px-space-4 py-space-2 text-xs font-medium text-mc-ink/80">
+                                Current session
+                            </span>
+                        @else
+                            <div class="flex items-center gap-space-2 shrink-0">
+                                <form method="POST" action="{{ route('admin.users.toggle-active', $account) }}">
+                                    @csrf
+                                    <button type="submit" class="rounded-full border border-mc-ink px-space-4 py-space-2 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link {{ $account->is_active ? 'bg-mc-surface-lavender' : 'bg-mc-surface-pink' }}">
+                                        {{ $account->is_active ? 'Active (Deactivate)' : 'Inactive (Activate)' }}
+                                    </button>
+                                </form>
+                                <form method="POST" action="{{ route('admin.users.destroy', $account) }}"
+                                    data-confirm-delete="Permanently delete user {{ $account->name }} ({{ $account->email }})?">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="rounded-full border border-mc-ink bg-mc-surface-pink px-space-4 py-space-2 text-xs font-semibold text-mc-ink hover:bg-mc-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        @endif
                     </div>
                 @empty
-                    <p class="text-xs text-mc-ink/70">No staff accounts found.</p>
+                    <p class="text-xs text-mc-ink/70">No user accounts found.</p>
                 @endforelse
             </div>
 
             <div data-admin-empty="staff" class="hidden mt-space-4 rounded-lg border border-mc-ink/40 bg-mc-surface-indigo p-space-5 text-xs flex items-center justify-between gap-space-4">
-                <span>No staff accounts match your filter.</span>
+                <span>No user accounts match your filter.</span>
                 <button type="button" data-admin-reset="staff" class="rounded-full border border-mc-ink bg-mc-white px-space-5 py-space-2 font-semibold hover:bg-mc-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-mc-link">Reset</button>
             </div>
         </x-mc.card>

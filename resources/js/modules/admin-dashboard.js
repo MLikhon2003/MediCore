@@ -2,6 +2,16 @@ export function initAdminDashboard() {
     const consoleRoot = document.querySelector('[data-admin-console]');
     if (!consoleRoot) return;
 
+    consoleRoot.addEventListener('submit', (event) => {
+        const form = event.target.closest('form[data-confirm-delete]');
+        if (!form) return;
+
+        const message = form.getAttribute('data-confirm-delete') || 'Are you sure you want to delete this user?';
+        if (!window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+
     const bindSection = ({
         listSelector,
         itemSelector,

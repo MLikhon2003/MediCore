@@ -94,6 +94,7 @@ Route::middleware(['auth', 'active.user', 'no.back.history'])->group(function ()
         Route::delete('/settings/groq/key', [AdminDashboardController::class, 'deleteGroqKey'])->name('settings.groq.delete-key');
         Route::post('/departments', [AdminDashboardController::class, 'storeDepartment'])->name('departments.store');
         Route::post('/users/{user}/toggle-active', [AdminDashboardController::class, 'toggleUserActive'])->name('users.toggle-active');
+        Route::delete('/users/{user}', [AdminDashboardController::class, 'destroyUser'])->name('users.destroy');
         Route::put('/doctors/{doctor}', [AdminDashboardController::class, 'updateDoctorFee'])->name('doctors.update');
         Route::put('/currencies/{currency}', [AdminDashboardController::class, 'updateCurrencyRate'])->name('currencies.update');
     });

@@ -4,15 +4,20 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateGroqSettingsRequest;
+use App\Models\Admission;
 use App\Models\AiInteraction;
 use App\Models\Appointment;
 use App\Models\AuditLog;
 use App\Models\Bed;
+use App\Models\Consultation;
 use App\Models\Currency;
 use App\Models\Department;
 use App\Models\Doctor;
+use App\Models\DoctorShift;
+use App\Models\DoctorShiftCounter;
 use App\Models\Invoice;
 use App\Models\Patient;
+use App\Models\PatientVital;
 use App\Models\Payment;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -54,6 +59,7 @@ class AdminDashboardController extends Controller
             ],
             'departments' => Department::query()->withCount('doctors')->orderBy('id')->get(),
             'staffUsers' => User::query()->where('role', '!=', User::ROLE_PATIENT)->orderBy('id')->get(),
+            'allUsers' => User::query()->with(['doctor:id,user_id', 'patient:id,user_id,patient_code'])->orderBy('id')->get(),
             'doctors' => Doctor::query()->with(['user', 'department'])->orderBy('id')->get(),
             'wards' => Ward::query()->with(['beds' => static fn ($q) => $q->orderBy('id')])->orderBy('id')->get(),
             'currencies' => Currency::query()->orderByDesc('is_primary')->orderBy('code')->get(),
@@ -143,6 +149,118 @@ class AdminDashboardController extends Controller
 
         return redirect()->route('admin.dashboard')
             ->with('status', "{$user->name} is now ".($user->is_active ? 'active' : 'inactive').'.');
+    }
+
+    public function destroyUser(Request $request, User $user): RedirectResponse
+    {
+        if ($user->id === $request->user()?->id) {
+            return redirect()->route('admin.dashboard')->withErrors([
+                'user' => 'You cannot delete your own active admin account.',
+            ]);
+        }
+
+        $outcome = DB::transaction(function () use ($user): array {
+            $lockedUser = User::query()->with(['doctor', 'patient'])->lockForUpdate()->find($user->id);
+
+            if (! $lockedUser) {
+                return ['ok' => false, 'message' => 'User account was already deleted.'];
+            }
+
+            if ($lockedUser->role === User::ROLE_ADMIN) {
+                $otherActiveAdminExists = User::query()
+                    ->where('role', User::ROLE_ADMIN)
+                    ->where('is_active', true)
+                    ->where('id', '!=', $lockedUser->id)
+                    ->exists();
+
+                if (! $otherActiveAdminExists) {
+                    return ['ok' => false, 'message' => 'At least one active administrator account must remain.'];
+                }
+            }
+
+            $blockingReasons = $this->collectBlockingClinicalOrBillingLinks($lockedUser);
+            if ($blockingReasons !== []) {
+                return [
+                    'ok' => false,
+                    'message' => "Cannot delete {$lockedUser->name} because they have immutable clinical or billing records (".implode(', ', $blockingReasons).'). Deactivate the account instead.',
+                ];
+            }
+
+            $preservedPatientCode = null;
+            if ($lockedUser->patient) {
+                $patient = Patient::query()->lockForUpdate()->find($lockedUser->patient->id);
+                if ($patient) {
+                    $hasPatientRecords = Appointment::where('patient_id', $patient->id)->exists()
+                        || PatientVital::where('patient_id', $patient->id)->exists()
+                        || Consultation::where('patient_id', $patient->id)->exists()
+                        || Admission::where('patient_id', $patient->id)->exists()
+                        || Invoice::where('patient_id', $patient->id)->exists();
+
+                    if ($hasPatientRecords) {
+                        $preservedPatientCode = $patient->patient_code;
+                        $patient->forceFill(['user_id' => null])->save();
+                    } else {
+                        $patient->delete();
+                    }
+                }
+            }
+
+            if ($lockedUser->doctor) {
+                DoctorShiftCounter::where('doctor_id', $lockedUser->doctor->id)->delete();
+                DoctorShift::where('doctor_id', $lockedUser->doctor->id)->delete();
+                $lockedUser->doctor->delete();
+            }
+
+            AiInteraction::where('user_id', $lockedUser->id)->update(['user_id' => null]);
+            AuditLog::where('actor_user_id', $lockedUser->id)->update(['actor_user_id' => null]);
+            SystemSetting::where('updated_by', $lockedUser->id)->update(['updated_by' => null]);
+
+            DB::table(config('session.table', 'sessions'))->where('user_id', $lockedUser->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $lockedUser->email)->delete();
+
+            $deletedName = $lockedUser->name;
+            $lockedUser->delete();
+
+            $status = $preservedPatientCode !== null
+                ? "Deleted login account for {$deletedName} (preserved medical/billing record {$preservedPatientCode})."
+                : "Deleted user account {$deletedName}.";
+
+            return ['ok' => true, 'message' => $status];
+        });
+
+        if (! $outcome['ok']) {
+            return redirect()->route('admin.dashboard')->withErrors(['user' => $outcome['message']]);
+        }
+
+        return redirect()->route('admin.dashboard')->with('status', $outcome['message']);
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    private function collectBlockingClinicalOrBillingLinks(User $user): array
+    {
+        $reasons = [];
+
+        $counts = [
+            'vitals recorded' => PatientVital::where('recorded_by', $user->id)->count(),
+            'invoices created' => Invoice::where('created_by', $user->id)->count(),
+            'payments received' => Payment::where('received_by', $user->id)->count(),
+        ];
+
+        if ($user->doctor) {
+            $counts['appointments'] = Appointment::where('doctor_id', $user->doctor->id)->count();
+            $counts['consultations'] = Consultation::where('doctor_id', $user->doctor->id)->count();
+            $counts['admissions'] = Admission::where('admitting_doctor_id', $user->doctor->id)->count();
+        }
+
+        foreach ($counts as $label => $count) {
+            if ($count > 0) {
+                $reasons[] = "{$count} {$label}";
+            }
+        }
+
+        return $reasons;
     }
 
     public function updateDoctorFee(Request $request, Doctor $doctor): RedirectResponse
