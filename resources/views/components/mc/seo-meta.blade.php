@@ -70,7 +70,7 @@
         $resolvedType = 'website';
     }
 
-    $rawImage = $pickString($image, 'image', config('seo.default_image', 'images/medicore/og-preview.png'));
+    $rawImage = $pickString($image, 'image', config('seo.default_image', 'images/medicore/og-preview.jpg'));
     if ($rawImage === '') {
         $resolvedImageUrl = '';
     } elseif (preg_match('/^https?:\/\//i', $rawImage) === 1) {
@@ -85,7 +85,7 @@
         $secureImageUrl = preg_replace('/^http:\/\//i', 'https://', $resolvedImageUrl) ?? $resolvedImageUrl;
     }
 
-    $resolvedImageType = $pickString($imageType, 'image_type', config('seo.default_image_type', 'image/png'));
+    $resolvedImageType = $pickString($imageType, 'image_type', config('seo.default_image_type', 'image/jpeg'));
     $resolvedImageWidth = (int) ($imageWidth ?? ($seoArray['image_width'] ?? config('seo.default_image_width', 1200)));
     $resolvedImageHeight = (int) ($imageHeight ?? ($seoArray['image_height'] ?? config('seo.default_image_height', 630)));
     $resolvedImageAlt = $pickString($imageAlt, 'image_alt', config('seo.default_image_alt', ''));

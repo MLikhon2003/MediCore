@@ -12,8 +12,8 @@ return [
         'SEO_DEFAULT_DESCRIPTION',
         'Book doctor serials online, view multi-shift availability, and manage outpatient, inpatient, and billing workflows at MediCore Hospital.'
     ),
-    'default_image' => env('SEO_DEFAULT_IMAGE', 'images/medicore/og-preview.png'),
-    'default_image_type' => env('SEO_DEFAULT_IMAGE_TYPE', 'image/png'),
+    'default_image' => env('SEO_DEFAULT_IMAGE', 'images/medicore/og-preview.jpg'),
+    'default_image_type' => env('SEO_DEFAULT_IMAGE_TYPE', 'image/jpeg'),
     'default_image_width' => (int) env('SEO_DEFAULT_IMAGE_WIDTH', 1200),
     'default_image_height' => (int) env('SEO_DEFAULT_IMAGE_HEIGHT', 630),
     'default_image_alt' => env(

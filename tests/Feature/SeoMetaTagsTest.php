@@ -19,26 +19,28 @@ class SeoMetaTagsTest extends TestCase
         $response->assertOk();
         $html = $response->getContent();
 
+        $homeCanonical = rtrim(url('/'), '/').'/';
+
         $this->assertStringContainsString('<title>MediCore Hospital | Multi-Specialty Care, Online Serials &amp; AI HMS</title>', $html);
         $this->assertStringContainsString('<meta name="title" content="MediCore Hospital | Multi-Specialty Care, Online Serials &amp; AI HMS">', $html);
         $this->assertStringContainsString('<meta name="theme-color" content="#EFF0FE">', $html);
         $this->assertStringContainsString('<meta name="description"', $html);
         $this->assertStringContainsString('<meta name="keywords"', $html);
         $this->assertStringContainsString('<meta name="robots" content="index, follow">', $html);
-        $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $html);
+        $this->assertStringContainsString('<link rel="canonical" href="'.$homeCanonical.'">', $html);
         $this->assertStringContainsString('<link rel="icon" href="'.asset('favicon.ico').'" sizes="any">', $html);
         $this->assertStringContainsString('<link rel="apple-touch-icon" sizes="180x180" href="'.asset('apple-touch-icon.png').'">', $html);
-        $this->assertFileExists(public_path('images/medicore/og-preview.png'));
+        $this->assertFileExists(public_path('images/medicore/og-preview.jpg'));
         $this->assertFileExists(public_path('apple-touch-icon.png'));
 
         // Open Graph
         $this->assertStringContainsString('<meta property="og:title"', $html);
         $this->assertStringContainsString('<meta property="og:description"', $html);
-        $this->assertStringContainsString('<meta property="og:image" content="'.asset('images/medicore/og-preview.png').'">', $html);
-        $this->assertStringContainsString('<meta property="og:url" content="'.url('/').'">', $html);
+        $this->assertStringContainsString('<meta property="og:image" content="'.asset('images/medicore/og-preview.jpg').'">', $html);
+        $this->assertStringContainsString('<meta property="og:url" content="'.$homeCanonical.'">', $html);
         $this->assertStringContainsString('<meta property="og:type" content="website">', $html);
         $this->assertStringContainsString('<meta property="og:site_name" content="MediCore Hospital">', $html);
-        $this->assertStringContainsString('<meta property="og:image:type" content="image/png">', $html);
+        $this->assertStringContainsString('<meta property="og:image:type" content="image/jpeg">', $html);
         $this->assertStringContainsString('<meta property="og:image:width" content="1200">', $html);
         $this->assertStringContainsString('<meta property="og:image:height" content="630">', $html);
         $this->assertStringContainsString('<meta property="og:image:alt"', $html);
@@ -48,7 +50,7 @@ class SeoMetaTagsTest extends TestCase
         $this->assertStringContainsString('<meta name="twitter:card" content="summary_large_image">', $html);
         $this->assertStringContainsString('<meta name="twitter:title"', $html);
         $this->assertStringContainsString('<meta name="twitter:description"', $html);
-        $this->assertStringContainsString('<meta name="twitter:image" content="'.asset('images/medicore/og-preview.png').'">', $html);
+        $this->assertStringContainsString('<meta name="twitter:image" content="'.asset('images/medicore/og-preview.jpg').'">', $html);
         $this->assertStringContainsString('<meta name="twitter:image:alt"', $html);
 
         // Optional / article tags omitted when unset

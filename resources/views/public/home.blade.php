@@ -1,10 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'MediCore Hospital | Multi-Specialty Care, Online Serials & AI HMS')
-@section('seo_description', 'Book sequential doctor serials online, track live morning & evening OPD shifts, and manage triage, IPD beds, and multi-currency billing at MediCore Hospital.')
-@section('seo_canonical', url('/'))
+@section('seo_description', 'Book sequential doctor serials online, track live morning & evening OPD shifts, and manage triage, IPD beds, and multi-currency billing.')
+@section('seo_canonical', rtrim(url('/'), '/').'/')
 @section('seo_type', 'website')
-@section('seo_image', 'images/medicore/og-preview.png')
+@section('seo_image', 'images/medicore/og-preview.jpg')
 @section('seo_keywords', 'MediCore Hospital, Online Doctor Serial, Multi-Specialty Clinic, OPD Shift Booking, IPD Bed Management, AI Hospital Management System')
 
 @section('content')
