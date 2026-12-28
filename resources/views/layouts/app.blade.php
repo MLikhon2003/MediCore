@@ -17,6 +17,7 @@
         :canonical="$yieldPlain('seo_canonical')"
         :type="$yieldPlain('seo_type')"
         :image="$yieldPlain('seo_image')"
+        :keywords="$yieldPlain('seo_keywords')"
         :robots="$yieldPlain('seo_robots')"
         :is-home="request()->routeIs('home')"
     />

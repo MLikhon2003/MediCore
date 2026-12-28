@@ -17,6 +17,8 @@
     'twitterSite' => null,
     'twitterCreator' => null,
     'robots' => null,
+    'keywords' => null,
+    'themeColor' => '#EFF0FE',
     'publishedTime' => null,
     'modifiedTime' => null,
     'expirationTime' => null,
@@ -57,7 +59,12 @@
 
     $resolvedDescription = trim(strip_tags($pickString($description, 'description', config('seo.default_description', ''))));
     $resolvedCanonical = $pickString($canonical, 'canonical', url()->current());
-    $resolvedRobots = $pickString($robots, 'robots', '');
+    $resolvedRobots = $pickString($robots, 'robots', 'index, follow');
+    if ($resolvedRobots === '') {
+        $resolvedRobots = 'index, follow';
+    }
+    $resolvedKeywords = $pickString($keywords, 'keywords', '');
+    $resolvedThemeColor = $pickString($themeColor, 'theme_color', '#EFF0FE');
     $resolvedType = $pickString($type, 'type', 'website');
     if ($resolvedType === '') {
         $resolvedType = 'website';
@@ -122,8 +129,15 @@
 @endphp
 
 <title>{{ $formattedTitle }}</title>
+<meta name="title" content="{{ $formattedTitle }}">
+@if ($resolvedThemeColor !== '')
+<meta name="theme-color" content="{{ $resolvedThemeColor }}">
+@endif
 @if ($resolvedDescription !== '')
 <meta name="description" content="{{ $resolvedDescription }}">
+@endif
+@if ($resolvedKeywords !== '')
+<meta name="keywords" content="{{ $resolvedKeywords }}">
 @endif
 @if ($resolvedCanonical !== '')
 <link rel="canonical" href="{{ $resolvedCanonical }}">
@@ -132,9 +146,7 @@
 @if (is_file(public_path('apple-touch-icon.png')))
 <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}">
 @endif
-@if ($resolvedRobots !== '')
 <meta name="robots" content="{{ $resolvedRobots }}">
-@endif
 
 <meta property="og:title" content="{{ $ogTitle }}">
 @if ($resolvedDescription !== '')
@@ -179,6 +191,9 @@
 @endif
 
 <meta name="twitter:card" content="{{ $resolvedTwitterCard }}">
+@if ($resolvedCanonical !== '')
+<meta name="twitter:url" content="{{ $resolvedCanonical }}">
+@endif
 <meta name="twitter:title" content="{{ $ogTitle }}">
 @if ($resolvedDescription !== '')
 <meta name="twitter:description" content="{{ $resolvedDescription }}">
