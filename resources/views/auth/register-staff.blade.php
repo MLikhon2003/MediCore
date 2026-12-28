@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="author" content="MLikhon2003">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Staff Registration — MediCore Hospital</title>
+    <x-mc.seo-meta
+        title="Staff Registration"
+        description="Provision a MediCore Hospital clinical or administrative staff workspace account."
+        robots="noindex, nofollow"
+    />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">

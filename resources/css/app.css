@@ -122,6 +122,10 @@
 }
 
 /* Silk & frosted Framer landing surfaces */
+.mc-silk-bg {
+    background-image: url('/images/medicore/silk.webp');
+}
+
 .mc-silk-frame {
     border-radius: 20px;
     border: 1px solid rgba(26, 26, 26, 0.06);

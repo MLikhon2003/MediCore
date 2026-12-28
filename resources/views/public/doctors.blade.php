@@ -1,6 +1,8 @@
 @extends('layouts.app')
 
-@section('title', 'Doctor Directory & Serial Booking — MediCore Hospital')
+@section('title', 'Find Doctors & Book Serials')
+@section('seo_description', 'Browse MediCore Hospital specialists by department, compare multi-shift morning and evening schedules, and book sequential OPD serial tokens online.')
+@section('seo_canonical', route('doctors.index'))
 
 @section('content')
 @php

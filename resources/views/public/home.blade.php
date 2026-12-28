@@ -1,6 +1,10 @@
 @extends('layouts.app')
 
 @section('title', 'MediCore Hospital — Trusted Multi-Specialty Hospital & Clinic')
+@section('seo_description', 'Book sequential doctor serials online, check live morning and evening shift capacity, and coordinate outpatient, inpatient, and billing care at MediCore Hospital.')
+@section('seo_canonical', url('/'))
+@section('seo_type', 'website')
+@section('seo_image', 'images/medicore/og-preview.png')
 
 @section('content')
 @php
@@ -9,7 +13,7 @@
 
 <div class="relative overflow-x-clip bg-mc-white text-mc-ink p-space-4 md:p-space-6">
     {{-- Section 1 & 2: Rounded Lavender Silk Hero Frame --}}
-    <div class="mc-silk-frame relative bg-cover bg-center pb-space-14" style="background-image: url('{{ asset('images/medicore/silk.webp') }}');">
+    <div class="mc-silk-frame mc-silk-bg relative bg-cover bg-center pb-space-14">
         <div class="max-w-[1280px] mx-auto px-space-6 md:px-space-10 pt-space-7">
             <div data-mc-navbar-spacer class="transition-all duration-base ease-standard"></div>
             <header data-mc-navbar class="mc-nav-pill rounded-full bg-mc-white/95 shadow-lg px-space-8 py-space-5 flex flex-wrap items-center justify-between gap-space-6">
@@ -353,7 +357,7 @@
         </div>
 
         <div class="mt-space-8 grid grid-cols-1 lg:grid-cols-12 gap-space-8" data-mc-stagger>
-            <div class="lg:col-span-5 mc-card-lift mc-soft-card rounded-7 bg-cover bg-center p-space-11 flex flex-col justify-between" style="background-image: url('{{ asset('images/medicore/silk.webp') }}');">
+            <div class="lg:col-span-5 mc-card-lift mc-soft-card mc-silk-bg rounded-7 bg-cover bg-center p-space-11 flex flex-col justify-between">
                 <div>
                     <p class="font-display text-section-heading font-semibold" data-mc-countup="250" data-mc-suffix="+">250+</p>
                     <p class="mt-space-2 font-display text-lg font-semibold">Medical Specialists</p>
@@ -474,7 +478,7 @@
 
     {{-- Section 9: Rounded Lavender Silk CTA Banner --}}
     <section class="max-w-[1280px] mx-auto px-space-6 md:px-space-10 my-space-8">
-        <div class="mc-silk-frame py-space-15 px-space-8 bg-cover bg-center text-center" style="background-image: url('{{ asset('images/medicore/silk.webp') }}');">
+        <div class="mc-silk-frame mc-silk-bg py-space-15 px-space-8 bg-cover bg-center text-center">
             <div class="max-w-3xl mx-auto" data-mc-reveal="pop">
                 <h2 data-mc-word-reveal class="font-display text-section-heading font-semibold">Your Health Journey Starts Here</h2>
                 <p class="mt-space-5 text-base text-mc-ink/80">Book an upcoming morning or evening doctor shift, or claim your walk-in hospital record.</p>
@@ -561,7 +565,7 @@
     </section>
 
     {{-- Section 12: Rounded Lavender Silk Footer --}}
-    <footer class="mc-silk-frame mt-space-8 bg-cover bg-center py-space-13 px-space-8 md:px-space-11" style="background-image: url('{{ asset('images/medicore/silk.webp') }}');">
+    <footer class="mc-silk-frame mc-silk-bg mt-space-8 bg-cover bg-center py-space-13 px-space-8 md:px-space-11">
         <div class="max-w-[1280px] mx-auto grid grid-cols-1 md:grid-cols-12 gap-space-10 items-start">
             <div class="md:col-span-5 space-y-space-5">
                 <p class="font-display text-xl font-semibold">MediCore Hospital</p>
